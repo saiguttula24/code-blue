@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Lab is up but 12% of requests fail and 2 people cannot give samples.",
-   "suspect": "Lab requests are failing, possibly due to a recent setting change.",
+   "learned": "Lab has 12% failed requests and 2 people cannot give samples.",
+   "suspect": "Lab program has high failure rate and recent pharmacy change may affect it.",
    "sure": 50,
-   "why": "Recent change to pharmacy label-language may have affected Lab.",
+   "why": "Lab failures and pharmacy change are clues, need to check logs and service status.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,16 +59,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "lab, last 30 s, 22 lines\nerror 10x, last one 1.1 s ago: Sample of visit 48023 not tested: the certificate of the connection lab-analyzer was valid until 08:00:30\ninfo 12x, last one 11 s ago: Sample of visit 48017 tested, result sent",
+   "result": "lab, last 30 s, 18 lines\nerror 6x, last one 1.3 s ago: Sample of visit 48023 not tested: the certificate of the connection lab-analyzer was valid until 08:00:30\ninfo 12x, last one 7.8 s ago: Sample of visit 48017 tested, result sent",
    "number": 3,
-   "at": 6815,
-   "thinking": 5615
+   "at": 3979,
+   "thinking": 2779
   },
   {
-   "learned": "Lab logs show certificate expired at 08:00:30.",
-   "suspect": "Certificate of lab-analyzer expired.",
-   "sure": 90,
-   "why": "Runbook says renew_certificate for expired certificates.",
+   "learned": "Lab's connection to analyzer has an expired certificate.",
+   "suspect": "Lab-analyzer connection certificate expired at 08:00:30.",
+   "sure": 80,
+   "why": "The error line matches the runbook rule for an expired certificate.",
    "call": {
     "tool": "renew_certificate",
     "args": {
@@ -77,40 +77,40 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "The certificate lab-analyzer is valid for 90 days now. The one before expired 12 s ago.\nThe check from outside finds nothing wrong any more.",
+   "result": "The certificate lab-analyzer is valid for 90 days now. The one before expired 9.1 s ago.\nThe check from outside finds nothing wrong any more.",
    "number": 4,
-   "at": 13702,
-   "thinking": 1687
+   "at": 10105,
+   "thinking": 1426
   },
   {
-   "learned": "The certificate of lab-analyzer expired, causing 2 samples to fail.",
-   "suspect": "Certificate of lab-analyzer expired.",
-   "sure": 90,
-   "why": "Renewing the certificate fixed the issue.",
+   "learned": "The certificate of the lab-analyzer connection expired at 08:00:30, causing 2 of 8 people to be unable to give a sample.",
+   "suspect": "Certificate of lab-analyzer connection expired at 08:00:30.",
+   "sure": 80,
+   "why": "The log shows the exact error and the renewal fixed it.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The certificate of the connection lab-analyzer expired, so lab could not test samples.",
-     "prevention": "Renew the certificate before it expires to prevent lab failures."
+     "cause": "The certificate of the lab-analyzer connection expired at 08:00:30, so lab could not send samples to the analyzer.",
+     "prevention": "Renew the lab-analyzer certificate before it expires and monitor certificate expiry dates."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 18329,
-   "thinking": 4627
+   "at": 11609,
+   "thinking": 1504
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 18,
-  "affected": 7,
+  "seconds": 12,
+  "affected": 6,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 44.1,
-  "cause": "The certificate of the connection lab-analyzer expired, so lab could not test samples.",
-  "prevention": "Renew the certificate before it expires to prevent lab failures.",
+  "units": 35.4,
+  "cause": "The certificate of the lab-analyzer connection expired at 08:00:30, so lab could not send samples to the analyzer.",
+  "prevention": "Renew the lab-analyzer certificate before it expires and monitor certificate expiry dates.",
   "repairs": [
    "Got a new certificate for lab-analyzer"
   ],

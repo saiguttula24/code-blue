@@ -52,8 +52,8 @@ export function countUnits(model: string, inputTokens: number, outputTokens: num
   return (inputTokens * input + outputTokens * output) / 1e6;
 }
 
-/** Cloudflare has used both codes for it */
-const USED_UP = /\b(?:3036|4006)\b/;
+/** Cloudflare has used both codes for it. The text also contains a random id, so only this field counts. */
+const USED_UP = /"code":\s*(?:3036|4006)\b/;
 /** A decision has about 150. */
 const MAX_TOKENS = 400;
 const TIMEOUT = 25 * 1000;

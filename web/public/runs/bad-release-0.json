@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Front-desk has 12% failed requests and a new release.",
+   "learned": "Front-desk has 12% failed checks and a new release.",
    "suspect": "Front-desk release 2.4 has a bug causing check-in failures.",
    "sure": 50,
-   "why": "Recent change is a new release, and failures are high.",
+   "why": "The new release is the only recent change and matches the failure rate.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,16 +59,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "front-desk, last 30 s, 37 lines\nerror 7x, last one 716 ms ago: Check-in of [name 1] failed: unexpected character \"'\" at position 8 of the name\nerror 2x, last one 1.0 s ago: Check-in of [name 2] failed: unexpected character \"ø\" at position 8 of the name\ninfo 27x, last one 697 ms ago: Patient 13790 checked in at desk-3, visit 48038\ninfo 10 s ago: Started",
+   "result": "front-desk, last 30 s, 36 lines\nerror 5x, last one 238 ms ago: Check-in of [name 1] failed: unexpected character \"'\" at position 8 of the name\nerror 570 ms ago: Check-in of [name 2] failed: unexpected character \"ø\" at position 8 of the name\ninfo 29x, last one 1.4 s ago: Patient 38033 checked in at desk-3, visit 48036\ninfo 7.1 s ago: Started",
    "number": 3,
-   "at": 5576,
-   "thinking": 4376
+   "at": 2566,
+   "thinking": 1366
   },
   {
-   "learned": "Front-desk release 2.4 has a bug causing check-in failures.",
-   "suspect": "Front-desk release 2.4 has a bug causing check-in failures.",
-   "sure": 50,
-   "why": "Two errors show unexpected characters in names at position 8, which is a bug in the new release.",
+   "learned": "Front-desk release 2.4 fails check-in for names with special characters like \"'\" and \"ø\" at position 8.",
+   "suspect": "Front-desk release 2.4 has a bug that rejects names with special characters at position 8.",
+   "sure": 80,
+   "why": "The log shows exactly the error described in the runbook for a program that fails by itself.",
    "call": {
     "tool": "roll_back",
     "args": {
@@ -79,38 +79,38 @@
    "ok": true,
    "result": "front-desk runs release 2.3 now, before it was 2.4.\nThe check from outside finds nothing wrong any more.",
    "number": 4,
-   "at": 23777,
-   "thinking": 9501
+   "at": 11669,
+   "thinking": 1403
   },
   {
-   "learned": "Rolling back front-desk to release 2.3 fixed the check-in failures.",
-   "suspect": "Front-desk release 2.4 has a bug that rejects names with special characters.",
+   "learned": "Rolling back front-desk to release 2.3 fixed the check-in errors caused by special characters in patient names.",
+   "suspect": "Front-desk release 2.4 rejects names with special characters at position 8.",
    "sure": 80,
-   "why": "The errors showed unexpected characters in patient names, and the rollback removed the problem.",
+   "why": "The errors stopped after rolling back to the previous release.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "Front-desk release 2.4 had a bug that rejected patient names containing special characters like apostrophes and Scandinavian letters.",
-     "prevention": "Do not use release 2.4 until the bug is fixed. Use release 2.3 or a later stable version."
+     "cause": "Front-desk release 2.4 rejects patient names containing special characters at position 8.",
+     "prevention": "Do not use release 2.4 until the bug is fixed."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 32645,
-   "thinking": 8868
+   "at": 13881,
+   "thinking": 2212
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 33,
-  "affected": 9,
+  "seconds": 14,
+  "affected": 4,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 36.6,
-  "cause": "Front-desk release 2.4 had a bug that rejected patient names containing special characters like apostrophes and Scandinavian letters.",
-  "prevention": "Do not use release 2.4 until the bug is fixed. Use release 2.3 or a later stable version.",
+  "units": 37.1,
+  "cause": "Front-desk release 2.4 rejects patient names containing special characters at position 8.",
+  "prevention": "Do not use release 2.4 until the bug is fixed.",
   "repairs": [
    "Went back to the previous release of the front desk"
   ],

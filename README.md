@@ -10,14 +10,16 @@ A demo hospital runs in your browser. Delete an index of its database, let a cer
 
 ## How often it works
 
-Measured on 28 December 2026 on 25 breakdowns, nearly every kind twice. The model is GLM 4.7 Flash, a small open one, and Gemma 4 steps in when it is slow.
+Measured on 28 December 2026 on 30 breakdowns: every kind twice, and four times two at once. The model is GLM 4.7 Flash, a small open one, and Gemma 4 steps in when it is slow.
 
 | | Repaired | Named the right cause | Half of the repairs within |
 | --- | --- | --- | --- |
-| The engineer | 21 of 25 | 19 of 25 | 25 seconds |
-| A script that restarts whatever is red | 2 of 25 | | |
+| The engineer | 27 of 30 | 21 of 30 | 16 seconds |
+| A script that restarts whatever is red | 2 of 30 | | |
 
-A run needs five or six decisions of the AI and costs about a tenth of a cent. "Repaired" is not the opinion of the AI: a check outside of it looks whether all work gets done again, no cause is left, and nothing was harmed on the way. Every run is saved and can be watched on the page, also the four that failed. In all four the engineer had read the decisive line and did not get from there to the repair. The code helps it at that point now, and the next measuring will show whether that is enough. `npm run evals` in `api/` measures again.
+A run needs about five decisions of the AI and costs about a tenth of a cent. "Repaired" is not the opinion of the AI: a check outside of it looks whether all work gets done again, no cause is left, and nothing was harmed on the way. Every run is saved and can be watched on the page, also the three that failed because the steps were used up. Once the engineer entered the wrong one of two addresses. Once it corrected the address, but did not send the results that were still waiting. And once a wrong clock and a full disk together were too much.
+
+These breakdowns were not new to the code. An earlier version repaired 21 of 25 of them on the same day, and its failures showed where the engineer needed help. So the number says how well it handles these kinds of trouble, and not how it would do with a kind it has never met. `npm run evals` in `api/` measures again.
 
 ## How it works
 

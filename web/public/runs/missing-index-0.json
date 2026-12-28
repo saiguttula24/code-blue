@@ -47,44 +47,26 @@
    "thinking": 0
   },
   {
-   "learned": "Two people wait long at check-in, pharmacy changed label-language, records cleaned up.",
-   "suspect": "Front-desk is slow to answer.",
+   "learned": "Front-desk is slow, pharmacy changed label-language, records cleaned up.",
+   "suspect": "Front-desk is slow at check-in.",
    "sure": 50,
-   "why": "Check front-desk service for load, clock, memory, and recent logs.",
-   "call": {
-    "tool": "check_service",
-    "args": {
-     "service": "front-desk"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "front-desk: running for 26 h, release 2.3 (before: 2.2), runs at 10.0.4.11\nClock 08:00:38, time server 08:00:38\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 4 requests, 0 wait. 18 in the last 10 s, 2 failed\nSenders in the last 10 s: kiosk-2 5, kiosk-3 5, kiosk-1 4, desk-2 2, desk-1 1, desk-3 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, certificate-check=on, database-password=version 4, address=10.0.4.11",
-   "number": 3,
-   "at": 3544,
-   "thinking": 2344
-  },
-  {
-   "learned": "Front-desk is running but has 2 failed requests and many senders, suggesting a backend issue.",
-   "suspect": "Database or queue is causing the failures.",
-   "sure": 50,
-   "why": "Failed requests and many senders point to a backend problem.",
+   "why": "People wait longer than usual, pharmacy change may affect it.",
    "call": {
     "tool": "check_database",
     "args": {}
    },
    "gate": "free",
    "ok": true,
-   "result": "Connections: 3 of 4 busy, 0 requests wait for one\nSlow search: 11x in 30 s by user front-desk, up to 3.0 s: SELECT id FROM patients WHERE name = ? AND born = ?. Plan: SCAN patients (48,000 rows)\nLong locks: none\nIndexes: results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
-   "number": 4,
-   "at": 5679,
-   "thinking": 1735
+   "result": "Connections: 2 of 4 busy, 0 requests wait for one\nSlow search: 8x in 30 s by user front-desk, up to 3.0 s: SELECT id FROM patients WHERE name = ? AND born = ?. Plan: SCAN patients (48,000 rows)\nLong locks: none\nIndexes: results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "number": 3,
+   "at": 3266,
+   "thinking": 2066
   },
   {
-   "learned": "Front-desk waits 5.8s for patients, database shows SCAN on patients table.",
-   "suspect": "Slow SCAN search on patients table by front-desk.",
+   "learned": "Front-desk scans 48,000 rows for each check-in, taking up to 3 seconds.",
+   "suspect": "Front-desk slow search SCAN on patients table.",
    "sure": 80,
-   "why": "Runbook says: a slow search with SCAN in its plan → create_index on its table, for the first column after WHERE.",
+   "why": "Runbook says create_index for SCAN on first WHERE column.",
    "call": {
     "tool": "create_index",
     "args": {
@@ -95,43 +77,43 @@
    "gate": "approved",
    "ok": true,
    "result": "The index patients_by_name on patients (name) is ready.\nThe check from outside finds nothing wrong any more.",
-   "number": 5,
-   "at": 16342,
-   "thinking": 3763
+   "number": 4,
+   "at": 21719,
+   "thinking": 9053
   },
   {
-   "learned": "The index patients_by_name is ready and the check finds nothing wrong.",
-   "suspect": "Slow SCAN search on patients table by front-desk.",
+   "learned": "The front-desk now checks patients in quickly because the SCAN was replaced by an index lookup.",
+   "suspect": "Front-desk slow search SCAN on patients table.",
    "sure": 80,
-   "why": "The index fixed the slow search and people are checked in quickly now.",
+   "why": "The index patients_by_name replaced the SCAN, so the wait is gone.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The front-desk program had a slow search on the patients table because it lacked an index on the name column, causing a full table scan.",
-     "prevention": "Create an index on the name column of the patients table to speed up name-based searches."
+     "cause": "The front-desk was slow because it scanned the patients table instead of using an index on name.",
+     "prevention": "Keep the index patients_by_name on patients (name) to avoid future SCANs."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
-   "number": 6,
-   "at": 22047,
-   "thinking": 5705
+   "number": 5,
+   "at": 22987,
+   "thinking": 1268
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 22,
-  "affected": 24,
+  "seconds": 23,
+  "affected": 26,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 46.6,
-  "cause": "The front-desk program had a slow search on the patients table because it lacked an index on the name column, causing a full table scan.",
-  "prevention": "Create an index on the name column of the patients table to speed up name-based searches.",
+  "units": 34.8,
+  "cause": "The front-desk was slow because it scanned the patients table instead of using an index on name.",
+  "prevention": "Keep the index patients_by_name on patients (name) to avoid future SCANs.",
   "repairs": [
    "Created an index on name in the table patients"
   ],
-  "steps": 6,
+  "steps": 5,
   "approved": 1,
   "declined": 0,
   "refused": 0

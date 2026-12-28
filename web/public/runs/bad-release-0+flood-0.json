@@ -1,0 +1,225 @@
+{
+ "id": "bad-release-0+flood-0",
+ "breaks": [
+  {
+   "fault": "bad-release",
+   "variant": 0
+  },
+  {
+   "fault": "flood",
+   "variant": 0
+  }
+ ],
+ "seed": 126,
+ "date": "2026-12-28",
+ "alarms": [
+  "Check-in: 3 of 12 people cannot be checked in."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 2.9 s, 50.0 requests/s, 74% failed, 95% within 1.2 s, memory 18%\nrooms: up 21 h, 7.4 requests/s, 0% failed, 95% within 135 ms, memory 74%\nlab: up 5 h, 1.8 requests/s, 0% failed, 95% within 499 ms, memory 18%\npharmacy: up 9 days, 3.1 requests/s, 0% failed, 95% within 160 ms, memory 18%\nrecords: up 9 days, 19.6 requests/s, 0% failed, 95% within 7 ms, memory 70%\nmessages: up 8 min, 1.4 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 7.6 requests/s, 0% failed, 95% within 23 ms, memory 18%\nAlarm for 400 ms: Check-in: 3 of 12 people cannot be checked in.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n3.3 s ago, p.lindgren: lab: requests-at-once from 8 to 10\n3.3 s ago, m.weber: front-desk: release 2.4 \"Fewer typing errors in names\"\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Front-desk fails 74% of requests, likely due to a recent release.",
+   "suspect": "Front-desk release 2.4 may have a bug.",
+   "sure": 50,
+   "why": "Recent change is a new release, and failures are high.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk, last 30 s, 47 lines\nerror 1.9 s ago: Check-in of [name 1] failed: unexpected character \"ø\" at position 7 of the name\nwarning 8x, last one 394 ms ago: Too many requests, some are refused\nwarning 5x, last one 248 ms ago: Ticket 20623 was hard to read at kiosk-3\ninfo 32x, last one 4.5 s ago: Patient 37614 checked in at desk-1, visit 48033\ninfo 4.4 s ago: Started",
+   "number": 3,
+   "at": 1894,
+   "thinking": 694
+  },
+  {
+   "learned": "Front-desk release 2.4 has a bug that rejects names with special characters like \"ø\".",
+   "suspect": "Front-desk release 2.4 has a bug that rejects names with special characters like \"ø\".",
+   "sure": 80,
+   "why": "The error log shows \"unexpected character ø\" at position 7 of the name, which is a clear bug in the new release.",
+   "call": {
+    "tool": "roll_back",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "front-desk runs release 2.3 now, before it was 2.4.\nThe check from outside still finds:\n- Check-in: 5 of 7 people cannot be checked in.",
+   "number": 4,
+   "at": 12920,
+   "thinking": 1826
+  },
+  {
+   "learned": "Rollback to release 2.3 did not fix the check-in failures.",
+   "suspect": "Front-desk still rejects names with special characters like \"ø\".",
+   "sure": 50,
+   "why": "The same error appears in the log after rollback.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: running for 6.6 s, release 2.3 (before: 2.2), runs at 10.0.4.11\nClock 08:00:47, time server 08:00:47\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 8 requests, 40 wait. 1866 in the last 10 s, 1470 failed\nSenders in the last 10 s: kiosk-3 1812, desk-1 12, desk-3 12, desk-4 11, desk-2 9, kiosk-1 5, kiosk-2 5\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, certificate-check=on, database-password=version 4, address=10.0.4.11",
+   "number": 5,
+   "at": 14514,
+   "thinking": 1194
+  },
+  {
+   "learned": "Front-desk still rejects names with special characters like \"ø\".",
+   "suspect": "Front-desk rejects names with special characters like \"ø\".",
+   "sure": 50,
+   "why": "Rollback did not fix the problem, so check the next runbook item for special characters.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk, last 30 s, 72 lines\nerror 16 s ago: Check-in of [name 1] failed: unexpected character \"ø\" at position 7 of the name\nerror 10 s ago: Check-in of [name 2] failed: unexpected character \"ç\" at position 9 of the name\nwarning 35x, last one 433 ms ago: Too many requests, some are refused\nwarning 17x, last one 697 ms ago: Ticket 23206 was hard to read at kiosk-3\ninfo 16x, last one 3.6 s ago: Patient 20804 checked in at desk-2, visit 48036\ninfo 2x, last one 8.4 s ago: Started",
+   "number": 6,
+   "at": 16353,
+   "thinking": 1439
+  },
+  {
+   "learned": "Front-desk still rejects names with special characters after rollback.",
+   "suspect": "Front-desk rejects names with special characters like ø, ç.",
+   "sure": 50,
+   "why": "Rollback did not fix the issue, so the problem persists.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk, last 30 s, 87 lines\nerror 23 s ago: Check-in of [name 1] failed: unexpected character \"ø\" at position 7 of the name\nerror 16 s ago: Check-in of [name 2] failed: unexpected character \"ç\" at position 9 of the name\nwarning 47x, last one 183 ms ago: Too many requests, some are refused\nwarning 23x, last one 712 ms ago: Ticket 24354 was hard to read at kiosk-3\ninfo 13x, last one 355 ms ago: Patient 5452 checked in at desk-2, visit 48040\ninfo 2x, last one 15 s ago: Started",
+   "number": 7,
+   "at": 22603,
+   "thinking": 5850
+  },
+  {
+   "learned": "Front-desk rejects names with special characters ø and ç.",
+   "suspect": "Front-desk rejects names with special characters ø and ç.",
+   "sure": 80,
+   "why": "The log shows errors for these characters. The runbook says to roll_back the program that sends results, but here it's the program that…",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "front-desk",
+     "setting": "name-validation",
+     "value": "allow"
+    }
+   },
+   "gate": "refused",
+   "ok": false,
+   "result": "Not allowed: Only log-level, keep-charts, keep-answers, requests-at-once, connections, database-password, address, label-language may be changed.",
+   "number": 8,
+   "at": 25144,
+   "rejected": [
+    {
+     "call": "read_log {\"service\":\"front-desk\"}",
+     "reason": "You have looked at exactly this twice, and nothing was changed since. A repair is due now."
+    }
+   ],
+   "thinking": 2541
+  },
+  {
+   "learned": "Front-desk rejects names with special characters ø and ç, and kiosk-3 sends many requests causing refusals.",
+   "suspect": "Front-desk rejects names with special characters ø and ç, and kiosk-3 sends many requests causing refusals.",
+   "sure": 80,
+   "why": "The runbook says to block a sender that sends hundreds of requests.",
+   "call": {
+    "tool": "block_sender",
+    "args": {
+     "sender": "kiosk-3"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "front-desk does not listen to kiosk-3 any more.\nThe check from outside finds nothing wrong any more.",
+   "number": 9,
+   "at": 32073,
+   "thinking": 1629
+  },
+  {
+   "learned": "Blocking kiosk-3 stopped the refusals and name validation errors.",
+   "suspect": "Kiosk-3 sends many requests causing refusals and name validation errors.",
+   "sure": 95,
+   "why": "The check shows no errors after blocking kiosk-3, so the issue is resolved.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "Kiosk-3 sent many requests causing refusals and name validation errors, which were fixed by blocking it.",
+     "prevention": "Monitor request rates from kiosks and block senders that exceed thresholds to prevent overload."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 10,
+   "at": 33256,
+   "thinking": 1183
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 33,
+  "affected": 35,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 130.9,
+  "cause": "Kiosk-3 sent many requests causing refusals and name validation errors, which were fixed by blocking it.",
+  "prevention": "Monitor request rates from kiosks and block senders that exceed thresholds to prevent overload.",
+  "repairs": [
+   "Went back to the previous release of the front desk",
+   "Blocked all requests from kiosk-3"
+  ],
+  "steps": 10,
+  "approved": 2,
+  "declined": 0,
+  "refused": 1
+ }
+}

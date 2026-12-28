@@ -48,9 +48,9 @@
   },
   {
    "learned": "Lab results are delayed, but no program is stopped or crashed.",
-   "suspect": "Lab results are held back in messages queue.",
+   "suspect": "Lab results are held back as not possible.",
    "sure": 50,
-   "why": "Queue holds results that never arrive to patients.",
+   "why": "The new lab release may have changed how it sends results to messages.",
    "call": {
     "tool": "check_queue",
     "args": {}
@@ -59,14 +59,14 @@
    "ok": true,
    "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: 4 results, for example L-48023 (glucose 134 is not possible, expected 1 to 45 mmol/L), L-48025 (glucose 80 is not possible, expected 1 to 45 mmol/L), L-48026 (glucose 93 is not possible, expected 1 to 45 mmol/L)\nSet aside for a person: none",
    "number": 3,
-   "at": 2936,
-   "thinking": 1736
+   "at": 2605,
+   "thinking": 1405
   },
   {
-   "learned": "Lab results are held back because glucose values exceed the allowed range.",
-   "suspect": "Lab results are held back in messages queue.",
-   "sure": 50,
-   "why": "The runbook says: \"Results are held back as not possible: roll_back the program that sends them, then send_again results.\".",
+   "learned": "Lab results are held back because glucose values are outside the expected range.",
+   "suspect": "Lab results are held back as not possible.",
+   "sure": 80,
+   "why": "The runbook says to roll_back the program that sends held back results, then send_again results.",
    "call": {
     "tool": "roll_back",
     "args": {
@@ -75,52 +75,34 @@
    },
    "gate": "approved",
    "ok": true,
-   "result": "lab runs release 5.1 now, before it was 5.2.\nThe check from outside finds less than before, but still:\n- Lab: 9 people wait for a result that is not on its way to them.",
+   "result": "lab runs release 5.1 now, before it was 5.2.\nThe check from outside finds less than before, but still:\n- Lab: 8 people wait for a result that is not on its way to them.",
    "number": 4,
-   "at": 16281,
-   "thinking": 2145
+   "at": 14733,
+   "thinking": 1428
   },
   {
-   "learned": "Rolling back lab reduced held-back results but 9 people still wait.",
-   "suspect": "Messages queue holds results after lab release 5.2.",
+   "learned": "Lab results are still held back as not possible after rolling back to release 5.1.",
+   "suspect": "Lab results are held back as not possible.",
    "sure": 50,
-   "why": "Lab results are sent to messages but not released, need to check messages queue and logs.",
+   "why": "Rollback reduced held results but did not fix the issue, need to check why results are rejected.",
    "call": {
     "tool": "read_log",
     "args": {
-     "service": "messages"
+     "service": "lab"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "messages, last 30 s, 22 lines\nwarning 9x, last one 12 s ago: Result L-48034 held back: glucose 117 is not possible, expected 1 to 45 mmol/L\ninfo 12x, last one 191 ms ago: Result L-48046 stored\ninfo 28 s ago: Started",
+   "result": "lab, last 30 s, 24 lines\ninfo 22x, last one 444 ms ago: Sample of visit 48041 tested, result sent\ninfo 2x, last one 7.9 s ago: Started",
    "number": 5,
-   "at": 21251,
-   "thinking": 4570
+   "at": 16147,
+   "thinking": 1014
   },
   {
-   "learned": "Messages holds back results with impossible glucose values after lab release 5.2.",
-   "suspect": "Messages holds back results with impossible glucose values.",
+   "learned": "Lab release 5.2 was rolled back to 5.1, but 8 people still wait for results.",
+   "suspect": "Lab still holds back results as not possible after rollback.",
    "sure": 50,
-   "why": "Runbook says results held back as not possible: roll_back the program that sends them, then send_again results.",
-   "call": {
-    "tool": "roll_back",
-    "args": {
-     "service": "messages"
-    }
-   },
-   "gate": "approved",
-   "ok": true,
-   "result": "messages runs release 1.7 now, before it was 1.8.\nThe check from outside still finds:\n- Lab: 9 people wait for a result that is not on its way to them.",
-   "number": 6,
-   "at": 34330,
-   "thinking": 3879
-  },
-  {
-   "learned": "Rolling back lab and messages did not fix the waiting results.",
-   "suspect": "The messages program is still holding back results incorrectly.",
-   "sure": 40,
-   "why": "I need to see if lab is actually sending the results.",
+   "why": "Rollback reduced held results but did not fix the underlying issue.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -129,87 +111,40 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "lab, last 30 s, 23 lines\ninfo 23x, last one 44 ms ago: Sample of visit 48079 tested, result sent",
-   "number": 7,
-   "at": 49646,
-   "thinking": 14916
+   "result": "lab, last 30 s, 23 lines\ninfo 21x, last one 618 ms ago: Sample of visit 48043 tested, result sent\ninfo 2x, last one 9.6 s ago: Started",
+   "number": 6,
+   "at": 17857,
+   "thinking": 1310
   },
   {
-   "learned": "Rolling back lab and messages did not fix the held back results.",
-   "suspect": "The messages program is still holding back results incorrectly.",
-   "sure": 40,
-   "why": "I need to see if the messages program is running correctly.",
+   "learned": "Lab release 5.1 still holds back results as not possible after rollback.",
+   "suspect": "Lab still holds back results as not possible after rollback.",
+   "sure": 50,
+   "why": "Rollback improved but 8 people still wait for results held back by value check.",
    "call": {
-    "tool": "check_service",
+    "tool": "read_log",
     "args": {
      "service": "messages"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "messages: running for 23 s, release 1.7 (before: 1.6), runs at 10.0.4.21\nClock 08:01:28, time server 08:01:28\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 12 in the last 10 s, 0 failed\nSenders in the last 10 s: lab 8, monitor-3 1, monitor-1 1, monitor-4 1, monitor-2 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, value-check=on, database-password=version 5, address=10.0.4.21",
-   "number": 8,
-   "at": 52378,
-   "thinking": 2332
-  },
-  {
-   "learned": "Rolling back lab and messages did not clear the waiting results.",
-   "suspect": "The lab program might not be sending results correctly.",
-   "sure": 40,
-   "why": "I need to check if the lab program is running correctly.",
-   "call": {
-    "tool": "check_service",
-    "args": {
-     "service": "lab"
+   "result": "messages, last 30 s, 21 lines\nwarning 8x, last one 16 s ago: Result L-48032 held back: glucose 91 is not possible, expected 1 to 45 mmol/L\ninfo 12x, last one 1.1 s ago: Result L-48047 stored\ninfo 29 s ago: Started",
+   "number": 7,
+   "at": 22461,
+   "rejected": [
+    {
+     "call": "read_log {\"service\":\"lab\"}",
+     "reason": "You have looked at exactly this twice, and nothing was changed since. Look somewhere else or repair something."
     }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "lab: running for 46 s, release 5.1 (before: 5.0), runs at 10.0.4.13\nClock 08:01:31, time server 08:01:31\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 1 request, 0 wait. 24 in the last 10 s, 0 failed\nSenders in the last 10 s: screen 16, chair-1 3, chair-2 3, chair-3 2\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, certificate-check=on, database-password=version 3, address=10.0.4.13",
-   "number": 9,
-   "at": 55231,
-   "thinking": 2453
+   ],
+   "thinking": 4204
   },
   {
-   "learned": "Rolling back lab and messages did not fix the missing results.",
-   "suspect": "The database or the queue might be preventing results from arriving.",
-   "sure": 40,
-   "why": "The lab is sending results, but they are not appearing in records.",
-   "call": {
-    "tool": "check_database",
-    "args": {}
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
-   "number": 10,
-   "at": 59084,
-   "thinking": 3453
-  },
-  {
-   "learned": "Rolling back lab and messages did not fix the missing results.",
-   "suspect": "The messages program is not delivering results to the records.",
+   "learned": "Lab still holds back results after rollback, messages warns about glucose values.",
+   "suspect": "Lab still rejects results with wrong glucose values after rollback.",
    "sure": 50,
-   "why": "Results are held back in the queue but not reaching records.",
-   "call": {
-    "tool": "test_connection",
-    "args": {
-     "from": "messages",
-     "to": "records"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "messages asked records. \"records\", release 9.4, at 10.0.4.20 answered after 42 ms. The badge was accepted. This connection needs no certificate.",
-   "number": 11,
-   "at": 67214,
-   "thinking": 8080
-  },
-  {
-   "learned": "Rolling back lab and messages did not fix the waiting results.",
-   "suspect": "The lab results are being held back by incorrect value checks.",
-   "sure": 50,
-   "why": "The queue shows results are held back because values seem impossible.",
+   "why": "Runbook says if results are held back, roll_back the program that sends them, then send_again results.",
    "call": {
     "tool": "send_again",
     "args": {
@@ -218,47 +153,46 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "lab has sent 9 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
-   "number": 12,
-   "at": 70226,
-   "thinking": 2512
+   "result": "lab has sent 8 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
+   "number": 8,
+   "at": 24351,
+   "thinking": 1390
   },
   {
-   "learned": "The lab results are being sent and the queue is clear.",
-   "suspect": "The lab software was checking values incorrectly.",
-   "sure": 100,
-   "why": "The system is working and the queue is empty.",
+   "learned": "After rollback and resend, no results are held back and no one waits.",
+   "suspect": "Lab release 5.2 had a glucose range check that rejected valid results.",
+   "sure": 90,
+   "why": "Rollback to 5.1 removed the check, and resend delivered the results.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The lab software was incorrectly rejecting valid glucose results.",
-     "prevention": "Test the new lab software release with realistic data before deployment."
+     "cause": "Lab release 5.2 rejected results with glucose values above 45 mmol/L, even though the analyzer can produce such values.",
+     "prevention": "Update the analyzer software and test the glucose range before releasing version 5.2."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
-   "number": 13,
-   "at": 73512,
-   "thinking": 3286
+   "number": 9,
+   "at": 26300,
+   "thinking": 1949
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 74,
-  "affected": 9,
+  "seconds": 26,
+  "affected": 8,
   "harm": [],
-  "model": "@cf/zai-org/glm-4.7-flash and @cf/google/gemma-4-26b-a4b-it",
-  "units": 204.9,
-  "cause": "The lab software was incorrectly rejecting valid glucose results.",
-  "prevention": "Test the new lab software release with realistic data before deployment.",
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 97.7,
+  "cause": "Lab release 5.2 rejected results with glucose values above 45 mmol/L, even though the analyzer can produce such values.",
+  "prevention": "Update the analyzer software and test the glucose range before releasing version 5.2.",
   "repairs": [
    "Went back to the previous release of the lab",
-   "Went back to the previous release of the message queue",
    "Sent the missing results once more"
   ],
-  "steps": 13,
-  "approved": 2,
+  "steps": 9,
+  "approved": 1,
   "declined": 0,
   "refused": 0
  }

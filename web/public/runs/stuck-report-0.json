@@ -47,26 +47,26 @@
    "thinking": 0
   },
   {
-   "learned": "Two doctors wait longer than usual for treatment, longest wait 4.3 s.",
-   "suspect": "Rooms is slow to open charts for doctors.",
+   "learned": "Two doctors wait longer than usual for treatment.",
+   "suspect": "Rooms is slow or blocked.",
    "sure": 50,
-   "why": "Doctors wait for treatment, rooms opens charts for them.",
+   "why": "Doctors wait for treatment, rooms opens charts.",
    "call": {
     "tool": "check_database",
     "args": {}
    },
    "gate": "free",
    "ok": true,
-   "result": "Connections: 4 of 4 busy, 9 requests wait for one\nSlow searches: none\nLock: session S-701 of reports, \"monthly statistics\", has locked the table visits for 8.2 s. Sessions that wait for it: 4\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "result": "Connections: 4 of 4 busy, 4 requests wait for one\nSlow searches: none\nLock: session S-701 of reports, \"monthly statistics\", has locked the table visits for 6.3 s. Sessions that wait for it: 4\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
    "number": 3,
-   "at": 3885,
-   "thinking": 2685
+   "at": 2048,
+   "thinking": 848
   },
   {
-   "learned": "A session locked the visits table for 8.2 seconds, blocking 4 other sessions.",
-   "suspect": "Session S-701 of reports locked visits table.",
+   "learned": "A session S-701 of reports has locked the visits table for 6.3 s, and 4 sessions wait for it.",
+   "suspect": "Session S-701 of reports has locked visits table.",
    "sure": 80,
-   "why": "The runbook says stop_session when a table is locked.",
+   "why": "The runbook says a session that locks a table must be stopped.",
    "call": {
     "tool": "stop_session",
     "args": {
@@ -77,38 +77,38 @@
    "ok": true,
    "result": "Session S-701 with \"monthly statistics\" was stopped, and its lock on the table visits is gone.\nThe check from outside finds nothing wrong any more.",
    "number": 4,
-   "at": 10773,
-   "thinking": 3088
+   "at": 7483,
+   "thinking": 1635
   },
   {
-   "learned": "The lock on visits table is gone and no one waits.",
-   "suspect": "Session S-701 of reports locked the visits table.",
+   "learned": "The session S-701 of reports has stopped and released its lock on the visits table.",
+   "suspect": "Session S-701 of reports locked the visits table for 6.3 seconds, causing doctors to wait.",
    "sure": 90,
-   "why": "Stopping the session released the lock and the wait ended.",
+   "why": "The lock is gone and the waiting sessions are unblocked, so the problem is resolved.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The reports program's monthly statistics session locked the visits table, blocking doctors' access.",
-     "prevention": "Monitor long-running reports and set timeouts to prevent table locks."
+     "cause": "The session S-701 of reports locked the visits table for 6.3 seconds, causing doctors to wait.",
+     "prevention": "Monitor report jobs to avoid long-running locks on frequently accessed tables."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 15453,
-   "thinking": 4680
+   "at": 9318,
+   "thinking": 1835
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 15,
-  "affected": 27,
+  "seconds": 9,
+  "affected": 22,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 33.7,
-  "cause": "The reports program's monthly statistics session locked the visits table, blocking doctors' access.",
-  "prevention": "Monitor long-running reports and set timeouts to prevent table locks.",
+  "units": 35.4,
+  "cause": "The session S-701 of reports locked the visits table for 6.3 seconds, causing doctors to wait.",
+  "prevention": "Monitor report jobs to avoid long-running locks on frequently accessed tables.",
   "repairs": [
    "Ended the database session S-701"
   ],

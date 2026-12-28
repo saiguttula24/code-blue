@@ -16,6 +16,8 @@ const SPARE_UNITS = 200;
 const UNITS_PER_RUN = 330;
 /** The highest price of an answer: the instructions, 6,500 bytes about the case of which none can be more than a token, and 400 tokens back. Usually it is about 13. */
 const UNITS_PER_ANSWER = 60;
+/** Cloudflare refuses when the account has no units left. After an hour it is worth another try, because the account can get a new plan at any time. */
+const PAUSE = 60 * 60 * 1000;
 
 export interface Limits {
   /** Addresses are only stored scrambled, and differently every day. */
@@ -34,7 +36,7 @@ export interface Limits {
   takeUnits(pass: Pass): Promise<'day' | 'run' | undefined>;
   /** Gives back what the answer did not cost. */
   returnUnits(pass: Pass, used: number): Promise<void>;
-  /** Cloudflare says that its free amount is gone, so nobody has to try again before midnight. */
+  /** Cloudflare says that the account has no units left, so nobody has to try again for an hour. */
   setUsedUp(): Promise<void>;
   /** Counts how a run has ended. False if this visitor has sent too many today. */
   countOutcome(visitor: string, outcome: Outcome): Promise<boolean>;
@@ -55,7 +57,8 @@ export function createLimits(store: Store, secret: string, now: () => Date): Lim
     midnight.setUTCHours(24, 0, 0, 0);
     return midnight;
   };
-  const getUnitsKey = () => `units ${getDay()}`;
+  const getUnitsKey = () => `ai units ${getDay()}`;
+  const REFUSED = 'refused by Cloudflare';
   const addUnits = ({ run, until }: Pass, units: number) => Promise.all([
     store.add(getUnitsKey(), units, getMidnight()), store.add(`units ${run}`, units, new Date(until)),
   ]);
@@ -77,7 +80,10 @@ export function createLimits(store: Store, secret: string, now: () => Date): Lim
       // A run cannot have more steps than it has asked for.
       return asked <= STEPS_PER_RUN && done < asked;
     },
-    isUsedUp: async () => (await store.read(getUnitsKey())) >= getUnitsPerDay(),
+    async isUsedUp() {
+      const [units, refused] = await Promise.all([store.read(getUnitsKey()), store.read(REFUSED)]);
+      return units >= getUnitsPerDay() || refused > 0;
+    },
     async takeUnits(pass) {
       const [today, inRun] = await addUnits(pass, UNITS_PER_ANSWER);
       const usedUp = today > getUnitsPerDay() + SPARE_UNITS ? 'day' : inRun > UNITS_PER_RUN ? 'run' : undefined;
@@ -85,7 +91,7 @@ export function createLimits(store: Store, secret: string, now: () => Date): Lim
       return usedUp;
     },
     returnUnits: async (pass, used) => void (await addUnits(pass, used - UNITS_PER_ANSWER)),
-    setUsedUp: async () => void (await store.add(getUnitsKey(), getUnitsPerDay() + SPARE_UNITS, getMidnight())),
+    setUsedUp: async () => void (await store.add(REFUSED, 1, new Date(now().getTime() + PAUSE))),
     async countOutcome(visitor, { kind, isRepaired }) {
       if ((await store.add(`outcomes ${visitor}`, 1, getMidnight())) > OUTCOMES_PER_DAY) return false;
       await Promise.all([store.add(`broken, ${kind}`, 1), ...(isRepaired ? [store.add(`repaired, ${kind}`, 1)] : [])]);

@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Lab results are delayed, and debug logs are enabled.",
-   "suspect": "Lab: debug logs are writing too much data.",
+   "learned": "Lab results take 3 seconds, pharmacy label-language changed to both.",
+   "suspect": "Lab: debug logs fill disk, blocking writes.",
    "sure": 50,
-   "why": "Debug logs fill disk, slowing down the database.",
+   "why": "Recent change set lab log-level to debug, debug logs fill disk, blocking result writes.",
    "call": {
     "tool": "check_database",
     "args": {}
@@ -59,14 +59,14 @@
    "ok": true,
    "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 40.0 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 4.2 (written by lab), waiting-messages 0.1",
    "number": 3,
-   "at": 9273,
-   "thinking": 8073
+   "at": 2769,
+   "thinking": 1569
   },
   {
    "learned": "Lab debug logs fill disk, blocking writes.",
-   "suspect": "Lab debug-logs are too large.",
-   "sure": 80,
-   "why": "Disk full from lab debug logs, causing delays.",
+   "suspect": "Lab debug logs fill disk, blocking writes.",
+   "sure": 50,
+   "why": "Disk is 40 GB used, debug-logs 4.2 GB, runbook says change_setting log-level normal then delete debug-logs.",
    "call": {
     "tool": "change_setting",
     "args": {
@@ -79,14 +79,14 @@
    "ok": true,
    "result": "log-level of lab is normal now, before it was debug.\nThe check from outside still finds:\n- Check-in: 8 of 8 people cannot be checked in.\n- Doctors: 7 of 7 people cannot be treated.\n- Lab: 2 of 2 people cannot give a sample.",
    "number": 4,
-   "at": 22413,
-   "thinking": 4840
+   "at": 12905,
+   "thinking": 1836
   },
   {
-   "learned": "Lab debug-logs are too large, filling disk space.",
-   "suspect": "Lab debug-logs, 4.2 GB, are written by lab program.",
+   "learned": "Lab debug logs fill disk, blocking writes.",
+   "suspect": "Lab debug logs fill disk, blocking writes.",
    "sure": 50,
-   "why": "Disk is 40 GB full, debug-logs are 4.2 GB, lab writes them.",
+   "why": "Disk is full at 40 GB, debug logs 4.2 GB from lab.",
    "call": {
     "tool": "delete_files",
     "args": {
@@ -97,38 +97,38 @@
    "ok": true,
    "result": "Deleted debug-logs, 4.2 GB. Now 4.2 of 40 GB are free.\nThe check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 32104,
-   "thinking": 2891
+   "at": 21801,
+   "thinking": 1596
   },
   {
-   "learned": "Lab debug-logs filled 4.2 GB, blocking disk space.",
-   "suspect": "Lab program wrote too many debug logs, filling disk.",
-   "sure": 80,
-   "why": "Disk was 40 GB full, debug-logs 4.2 GB. Deleting them freed space and fixed all checks.",
+   "learned": "Lab debug logs filled disk, blocking writes.",
+   "suspect": "Lab debug logs filled disk, blocking writes.",
+   "sure": 100,
+   "why": "Disk was full, lab debug logs were 4.2 GB, deleting them freed space and restored all operations.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The lab program wrote too many debug logs, filling the disk and blocking all other programs.",
-     "prevention": "Set lab log-level to normal to stop excessive debug logging."
+     "cause": "The debug logs of the lab filled the disk, blocking all writes.",
+     "prevention": "Set lab log-level to normal and regularly clean debug logs."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 6,
-   "at": 42059,
-   "thinking": 9955
+   "at": 23494,
+   "thinking": 1693
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 42,
-  "affected": 50,
+  "seconds": 23,
+  "affected": 35,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 45.9,
-  "cause": "The lab program wrote too many debug logs, filling the disk and blocking all other programs.",
-  "prevention": "Set lab log-level to normal to stop excessive debug logging.",
+  "units": 46.9,
+  "cause": "The debug logs of the lab filled the disk, blocking all writes.",
+  "prevention": "Set lab log-level to normal and regularly clean debug logs.",
   "repairs": [
    "Set log-level of the lab to \"normal\"",
    "Deleted the debug logs"

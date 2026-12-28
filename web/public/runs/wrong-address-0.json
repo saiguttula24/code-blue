@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "The pharmacy is experiencing a 15% failure rate.",
-   "suspect": "The pharmacy program is failing to process some requests.",
+   "learned": "Pharmacy has 15% failed requests and 2.7 req/s, so 2 of 13 people wait for medicine.",
+   "suspect": "Pharmacy is slow and failing requests.",
    "sure": 50,
-   "why": "I need to see the specific error messages in the pharmacy logs.",
+   "why": "The alarm shows pharmacy is not delivering medicine to 2 people.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,34 +59,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "pharmacy, last 30 s, 52 lines\nerror 9x, last one 101 ms ago: No medicine for visit 48027: there is no prescription\nwarning 6.1 s ago: Box 20090 was scanned twice by scanner-2\ninfo 21x, last one 9.6 s ago: Prescription for patient 491 arrived\ninfo 21x, last one 4.7 s ago: Medicine for patient 40572 handed out at counter-3",
+   "result": "pharmacy, last 30 s, 52 lines\nerror 9x, last one 345 ms ago: No medicine for visit 48027: there is no prescription\nwarning 6.3 s ago: Box 20090 was scanned twice by scanner-2\ninfo 21x, last one 9.8 s ago: Prescription for patient 491 arrived\ninfo 21x, last one 4.9 s ago: Medicine for patient 40572 handed out at counter-3",
    "number": 3,
-   "at": 2105,
-   "thinking": 905
+   "at": 2349,
+   "thinking": 1149
   },
   {
-   "learned": "The pharmacy is failing to find prescriptions for some patients.",
-   "suspect": "Prescriptions are not arriving at the pharmacy.",
-   "sure": 50,
-   "why": "The pharmacy log shows errors about missing prescriptions.",
-   "call": {
-    "tool": "check_service",
-    "args": {
-     "service": "rooms"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "rooms: running for 12 s, release 4.2 (before: 4.1), runs at 10.0.4.12\nClock 08:00:41, time server 08:00:41\nMemory 760 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 84 in the last 10 s, 0 failed\nSenders in the last 10 s: room-4 13, room-3 13, room-1 12, room-5 11, room-2 11, room-6 10, room-7 7, room-8 7\nBlocked senders: none\nSettings: requests-at-once=24, log-level=normal, badge-check=on, keep-charts=15, database-password=version 2, address=10.0.4.12",
-   "number": 4,
-   "at": 5675,
-   "thinking": 3170
-  },
-  {
-   "learned": "Pharmacy is failing to provide medicine for some patients.",
-   "suspect": "Prescriptions are not arriving at the pharmacy.",
-   "sure": 50,
-   "why": "I need to see if rooms is reporting errors when sending prescriptions.",
+   "learned": "Pharmacy logs show prescriptions arrive but some visits lack prescriptions.",
+   "suspect": "Pharmacy fails to find prescriptions for some visits.",
+   "sure": 60,
+   "why": "Error says \"No medicine for visit 48027: there is no prescription\".",
    "call": {
     "tool": "read_log",
     "args": {
@@ -95,16 +77,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "rooms, last 30 s, 73 lines\nwarning 2x, last one 5.9 s ago: Chart of patient 23276 has 66 pictures\ninfo 36x, last one 792 ms ago: Prescription for patient 23276 sent, pharmacy says it has arrived\ninfo 34x, last one 31 ms ago: Chart of patient 22790 opened in room-7, visit 48042\ninfo 14 s ago: Started",
-   "number": 5,
-   "at": 7687,
-   "thinking": 1612
+   "result": "rooms, last 30 s, 70 lines\nwarning 2x, last one 12 s ago: Chart of patient 23276 has 66 pictures\ninfo 34x, last one 1.0 s ago: Prescription for patient 22790 sent, pharmacy says it has arrived\ninfo 33x, last one 415 ms ago: Chart of patient 22304 opened in room-4, visit 48048\ninfo 19 s ago: Started",
+   "number": 4,
+   "at": 13494,
+   "thinking": 10745
   },
   {
-   "learned": "Pharmacy reports missing prescriptions, but rooms says they were sent.",
-   "suspect": "Prescriptions are not arriving at the pharmacy.",
-   "sure": 50,
-   "why": "I need to see if the pharmacy is listening to the right address.",
+   "learned": "Pharmacy logs show \"No medicine for visit 48027: there is no prescription\" errors for 9 visits.",
+   "suspect": "Pharmacy cannot find prescriptions for some visits.",
+   "sure": 60,
+   "why": "Runbook says \"Prescriptions or results never arrive, although they were sent: check_service of the program that should get them\".",
    "call": {
     "tool": "check_service",
     "args": {
@@ -113,51 +95,92 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "pharmacy: running for 9 days, release 3.2 (before: 3.1), runs at 10.0.4.14\nClock 08:00:48, time server 08:00:48\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 41 in the last 10 s, 32 failed\nSenders in the last 10 s: counter-2 8, counter-1 8, counter-3 8, counter-4 8, scanner-2 5, scanner-1 4\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, label-language=English, database-password=version 2, address=10.0.9.14",
-   "number": 6,
-   "at": 12502,
-   "thinking": 4415
+   "result": "pharmacy: running for 9 days, release 3.2 (before: 3.1), runs at 10.0.4.14\nClock 08:00:51, time server 08:00:51\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 43 in the last 10 s, 33 failed\nSenders in the last 10 s: counter-2 9, counter-1 8, counter-3 8, counter-4 8, scanner-1 5, scanner-2 5\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, label-language=English, database-password=version 2, address=10.0.9.14",
+   "number": 5,
+   "at": 15133,
+   "thinking": 1239
   },
   {
-   "learned": "The pharmacy is failing many requests, but rooms says prescriptions are sent.",
-   "suspect": "Prescriptions are sent by rooms but not received by pharmacy.",
-   "sure": 60,
-   "why": "I need to see if the pharmacy is listening at the right address.",
+   "learned": "Pharmacy runs at 10.0.4.14 but others look for it at 10.0.9.14.",
+   "suspect": "Address setting of pharmacy is wrong.",
+   "sure": 80,
+   "why": "The mismatched address explains why prescriptions are not found.",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "pharmacy",
+     "setting": "address",
+     "value": "10.0.9.14"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "address of pharmacy is 10.0.9.14 now, before it was 10.0.9.14.\nThe check from outside still finds:\n- Pharmacy: 8 of 8 people do not get their medicine.\n- Pharmacy: 33 people need a medicine, and their prescription has never arrived.",
+   "number": 6,
+   "at": 24758,
+   "thinking": 1325
+  },
+  {
+   "learned": "Pharmacy address is correct, but prescriptions never arrive.",
+   "suspect": "Pharmacy cannot reach rooms to get prescriptions.",
+   "sure": 50,
+   "why": "Prescriptions sent by rooms are not received by pharmacy.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "rooms"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "rooms: running for 33 s, release 4.2 (before: 4.1), runs at 10.0.4.12\nClock 08:01:02, time server 08:01:02\nMemory 760 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 72 in the last 10 s, 0 failed\nSenders in the last 10 s: room-4 12, room-3 12, room-7 11, room-1 11, room-2 10, room-5 9, room-6 7\nBlocked senders: none\nSettings: requests-at-once=24, log-level=normal, badge-check=on, keep-charts=15, database-password=version 2, address=10.0.4.12",
+   "number": 7,
+   "at": 26589,
+   "thinking": 1431
+  },
+  {
+   "learned": "Pharmacy cannot reach rooms to get prescriptions.",
+   "suspect": "Pharmacy cannot reach rooms to get prescriptions.",
+   "sure": 50,
+   "why": "Pharmacy cannot reach rooms to get prescriptions.",
    "call": {
     "tool": "test_connection",
     "args": {
-     "from": "rooms",
-     "to": "pharmacy"
+     "from": "pharmacy",
+     "to": "rooms"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "rooms asked pharmacy. \"pharmacy-test\", release 3.4, at 10.0.9.14 answered after 44 ms. The badge was accepted. This connection needs no certificate.",
-   "number": 7,
-   "at": 28630,
-   "thinking": 16078
+   "result": "pharmacy asked rooms. \"rooms\", release 4.2, at 10.0.4.12 answered after 39 ms. The badge was accepted. This connection needs no certificate.",
+   "number": 8,
+   "at": 27727,
+   "thinking": 1088
   },
   {
-   "learned": "Pharmacy receives 32 of 41 requests, 8 failed. Rooms sent prescriptions that pharmacy says arrived.",
-   "suspect": "Pharmacy failed to process 8 prescriptions from rooms.",
-   "sure": 60,
-   "why": "Rooms sends prescriptions but pharmacy fails to process some, matching the failed requests count.",
+   "learned": "Pharmacy cannot reach rooms to get prescriptions.",
+   "suspect": "Pharmacy cannot reach rooms to get prescriptions.",
+   "sure": 50,
+   "why": "Pharmacy cannot reach rooms to get prescriptions.",
    "call": {
-    "tool": "check_queue",
-    "args": {}
+    "tool": "test_connection",
+    "args": {
+     "from": "pharmacy",
+     "to": "rooms"
+    }
    },
    "gate": "free",
    "ok": true,
-   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: none\nSet aside for a person: none",
-   "number": 8,
-   "at": 32144,
-   "thinking": 3114
+   "result": "pharmacy asked rooms. \"rooms\", release 4.2, at 10.0.4.12 answered after 40 ms. The badge was accepted. This connection needs no certificate.",
+   "number": 9,
+   "at": 28766,
+   "thinking": 989
   },
   {
-   "learned": "Pharmacy has 8 failed requests from counters and scanners, and rooms reports prescriptions sent and received.",
-   "suspect": "Pharmacy failed to process prescriptions from rooms.",
-   "sure": 60,
-   "why": "Rooms sent prescriptions, pharmacy logs show \"No medicine for visit 48027: there is no prescription\" errors.",
+   "learned": "",
+   "suspect": "Pharmacy cannot reach rooms to get prescriptions.",
+   "sure": 50,
+   "why": "The AI gave no answer that can be carried out, so the code looks at the next place.",
    "call": {
     "tool": "check_database",
     "args": {}
@@ -165,59 +188,117 @@
    "gate": "free",
    "ok": true,
    "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
-   "number": 9,
-   "at": 34787,
-   "thinking": 2243
+   "number": 10,
+   "at": 38441,
+   "rejected": [
+    {
+     "call": "test_connection {\"from\":\"pharmacy\",\"to\":\"rooms\"}",
+     "reason": "You have looked at exactly this twice, and nothing was changed since. A repair is due now."
+    },
+    {
+     "call": "test_connection {\"from\":\"pharmacy\",\"to\":\"rooms\"}",
+     "reason": "You have looked at exactly this twice, and nothing was changed since. A repair is due now."
+    }
+   ],
+   "thinking": 9275
   },
   {
-   "learned": "Pharmacy has 15% failed requests, error says \"No medicine for visit 48027: there is no prescription\".",
-   "suspect": "Pharmacy has no prescription for visit 48027.",
-   "sure": 80,
-   "why": "Error log says \"No medicine for visit 48027: there is no prescription\".",
+   "learned": "",
+   "suspect": "Pharmacy cannot reach rooms to get prescriptions.",
+   "sure": 50,
+   "why": "The AI gave no answer that can be carried out, so the code looks at the next place.",
    "call": {
-    "tool": "read_log",
+    "tool": "check_queue",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: none\nSet aside for a person: none",
+   "number": 11,
+   "at": 41316,
+   "rejected": [
+    {
+     "call": "roll_back {\"service\":\"pharmacy\"}",
+     "reason": "No new release runs at pharmacy, so going back cannot help."
+    },
+    {
+     "call": "roll_back {\"service\":\"pharmacy\"}",
+     "reason": "No new release runs at pharmacy, so going back cannot help."
+    }
+   ],
+   "thinking": 2475
+  },
+  {
+   "learned": "Pharmacy cannot get prescriptions from rooms because rooms release 4.2 is new and may have changed how prescriptions are stored.",
+   "suspect": "Rooms release 4.2 changed prescription storage.",
+   "sure": 50,
+   "why": "Rooms release 4.2 is new and may have changed prescription storage, causing pharmacy to see no prescription for visit 48027.",
+   "call": {
+    "tool": "roll_back",
     "args": {
      "service": "rooms"
     }
    },
-   "gate": "free",
+   "gate": "approved",
    "ok": true,
-   "result": "rooms, last 30 s, 63 lines\nwarning 19 s ago: Chart of patient 5980 has 50 pictures\ninfo 31x, last one 205 ms ago: Chart of patient 12441 opened in room-2, visit 48071\ninfo 31x, last one 1.2 s ago: Prescription for patient 20846 sent, pharmacy says it has arrived",
-   "number": 10,
-   "at": 36611,
-   "thinking": 1424
+   "result": "rooms runs release 4.1 now, before it was 4.2.\nThe check from outside still finds:\n- Pharmacy: 8 of 8 people do not get their medicine.\n- Pharmacy: 61 people need a medicine, and their prescription has never arrived.",
+   "number": 12,
+   "at": 52166,
+   "thinking": 1650
   },
   {
-   "learned": "",
-   "suspect": "Pharmacy has no prescription for visit 48027.",
-   "sure": 80,
-   "why": "The AI gave no answer that can be carried out, and the code has looked everywhere.",
+   "learned": "Rolling back rooms did not fix the missing prescriptions.",
+   "suspect": "Pharmacy cannot read prescriptions from rooms database.",
+   "sure": 50,
+   "why": "Prescriptions never arrive, pharmacy logs show no prescription for visits.",
    "call": {
-    "tool": "call_a_person",
+    "tool": "send_again",
     "args": {
-     "reason": "The AI gave no answer that can be carried out."
+     "what": "prescriptions"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "A person takes over.",
-   "number": 11,
-   "at": 39967,
-   "thinking": 3356
+   "result": "rooms has sent 62 prescriptions again that had not arrived.\nThe check from outside still finds:\n- Pharmacy: 8 of 8 people do not get their medicine.\n- Pharmacy: 64 people need a medicine, and their prescription has never arrived.",
+   "number": 13,
+   "at": 59465,
+   "thinking": 1299
+  },
+  {
+   "learned": "Prescriptions were sent again but still not received by pharmacy.",
+   "suspect": "Pharmacy cannot read prescriptions from rooms database.",
+   "sure": 50,
+   "why": "Prescriptions were resent but still not received, so the problem is not sending but reading.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "pharmacy"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "pharmacy: running for 9 days, release 3.2 (before: 3.1), runs at 10.0.4.14\nClock 08:01:36, time server 08:01:36\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 42 in the last 10 s, 33 failed\nSenders in the last 10 s: counter-2 9, counter-1 8, counter-3 8, counter-4 8, scanner-2 5, scanner-1 4\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, label-language=English, database-password=version 2, address=10.0.9.14",
+   "number": 14,
+   "at": 60952,
+   "thinking": 1087
   }
  ],
  "report": {
-  "outcome": "called-a-person",
-  "seconds": 40,
-  "affected": 39,
+  "outcome": "no-answer",
+  "seconds": 66,
+  "affected": 64,
   "harm": [],
-  "model": "@cf/google/gemma-4-26b-a4b-it and @cf/zai-org/glm-4.7-flash",
-  "units": 182.5,
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 207.2,
   "cause": "",
   "prevention": "",
-  "repairs": [],
-  "steps": 11,
-  "approved": 0,
+  "repairs": [
+   "Set address of the pharmacy to \"10.0.9.14\"",
+   "Went back to the previous release of the doctors' rooms",
+   "Sent the missing prescriptions once more"
+  ],
+  "steps": 14,
+  "approved": 2,
   "declined": 0,
   "refused": 0
  }

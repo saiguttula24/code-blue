@@ -16,7 +16,7 @@ const HOME = '203.0.113.7', ELSEWHERE = '198.51.100.1';
 const routine = stepsOf({ call: call('look_around'), result: 'front-desk: up 26 h, 2.8 requests/s, 36% failed', by: 'routine' }, { call: call('recent_changes'), result: '5.3 s ago, m.weber: front-desk: release 2.4 "Fewer typing errors"', by: 'routine' });
 const alarms = ['Check-in: 7 of 10 people cannot be checked in.'], file: CaseFile = { alarms, steps: routine };
 const good: AskModel = async () => ({ text: written(ROLL_BACK), model: 'pretend', inputTokens: 1200, outputTokens: 120, units: 11 });
-const TODAY = new Date('2026-12-28T20:00:00Z'), UNITS = 'units 2026-12-28';
+const TODAY = new Date('2026-12-28T20:00:00Z'), UNITS = 'ai units 2026-12-28';
 
 let api: Awaited<ReturnType<typeof startApi>>, errors: ReturnType<typeof mock.method>;
 const start = async (services: Partial<Services> = {}) => (api = await startApi({ askModel: good, ...services }));
@@ -239,11 +239,16 @@ describe('without', () => {
     assert.equal((await getStatus()).repaired, 1);
   });
 
-  test('free units at Cloudflare, nobody tries again before midnight', async () => {
-    await start({ askModel: () => Promise.reject(new FreeUsageUsedUp()) });
+  test('units at Cloudflare, nobody tries again for an hour', async () => {
+    let now = new Date('2026-12-28T10:00:00Z');
+    await start({ now: () => now, askModel: () => Promise.reject(new FreeUsageUsedUp()) });
     const { pass } = await startRun();
     await refuses(await post('/api/steps', { pass, file }), 503, 'used-up', /midnight UTC/);
     assert.deepEqual(await getStatus(), { available: false, left: 2, broken: 0, repaired: 0 });
+    now = new Date('2026-12-28T10:59:59Z');
+    await refuses(await post('/api/runs'), 503, 'used-up', /midnight UTC/);
+    now = new Date('2026-12-28T11:00:01Z');
+    assert.deepEqual(await getStatus(), { available: true, left: 2, broken: 0, repaired: 0 });
   });
 
   test('a store that can count, there are only saved runs', async () => {
@@ -278,6 +283,6 @@ test('no address of a visitor is stored', async () => {
   await post('/api/steps', { pass, file });
   await post('/api/outcomes', { kind: 'live', isRepaired: true });
   assert.match(keys[0]!, /^runs [0-9a-f]{64}$/);
-  assert.ok(keys.some((key) => key.startsWith('units ')) && keys.some((key) => key.startsWith('outcomes ')));
+  assert.ok(keys.some((key) => key.startsWith('ai units ')) && keys.some((key) => key.startsWith('outcomes ')));
   assert.deepEqual(keys.filter((key) => key.includes(HOME)), []);
 });

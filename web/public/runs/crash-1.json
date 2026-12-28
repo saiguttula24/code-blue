@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Badges is stopped since maintenance script switched it off.",
+   "learned": "Badges is stopped and a maintenance script switched it off 1.8 seconds ago.",
    "suspect": "Badges program is stopped.",
    "sure": 90,
-   "why": "Badges is stopped, so pharmacy cannot get prescriptions.",
+   "why": "Badges is stopped, so it cannot sign people in, causing pharmacy delays.",
    "call": {
     "tool": "restart",
     "args": {
@@ -61,38 +61,38 @@
    "ok": true,
    "result": "badges was restarted. It is running now, release 3.1.\nThe check from outside finds nothing wrong any more.",
    "number": 3,
-   "at": 7521,
-   "thinking": 1521
+   "at": 6495,
+   "thinking": 995
   },
   {
-   "learned": "Badges was stopped, causing pharmacy to fail 9% of requests.",
-   "suspect": "Badges program stopped.",
+   "learned": "Badges was stopped, causing pharmacy to fail for 2 patients.",
+   "suspect": "Badges program stopped, blocking pharmacy requests.",
    "sure": 90,
    "why": "Restarting badges fixed the pharmacy failures.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The badges program was stopped, so pharmacy could not get the medicine for 2 of 16 people.",
-     "prevention": "Keep badges running and monitor its status to prevent similar stops."
+     "cause": "The badges program was stopped, so pharmacy could not get patient data and failed to dispense medicine for 2 patients.",
+     "prevention": "Monitor badges service and set up alerts for stopped programs to prevent future failures."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 4,
-   "at": 9754,
-   "thinking": 2233
+   "at": 8261,
+   "thinking": 1766
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 10,
-  "affected": 8,
+  "seconds": 8,
+  "affected": 5,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 21.7,
-  "cause": "The badges program was stopped, so pharmacy could not get the medicine for 2 of 16 people.",
-  "prevention": "Keep badges running and monitor its status to prevent similar stops.",
+  "units": 22.9,
+  "cause": "The badges program was stopped, so pharmacy could not get patient data and failed to dispense medicine for 2 patients.",
+  "prevention": "Monitor badges service and set up alerts for stopped programs to prevent future failures.",
   "repairs": [
    "Restarted the badge service"
   ],

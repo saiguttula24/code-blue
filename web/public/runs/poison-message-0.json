@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "The messages program is crashing repeatedly.",
-   "suspect": "The messages program is crashing.",
+   "learned": "Messages has 3 crashes per minute and a new release.",
+   "suspect": "Messages crashes often.",
    "sure": 50,
-   "why": "The alarm and the messages program status both show issues.",
+   "why": "3 crashes per minute means it's unstable.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,52 +59,34 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "messages, last 30 s, 16 lines\nerror 4x, last one 395 ms ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 12x, last one 8.8 s ago: Result L-48017 stored",
+   "result": "messages, last 30 s, 15 lines\nerror 3x, last one 3.4 s ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 12x, last one 7.8 s ago: Result L-48017 stored",
    "number": 3,
-   "at": 3436,
-   "thinking": 2236
+   "at": 2409,
+   "thinking": 1209
   },
   {
-   "learned": "The messages program is crashing repeatedly.",
-   "suspect": "The records program release 9.5 is causing crashes.",
-   "sure": 80,
-   "why": "The messages program crashes, and records had a recent release.",
-   "call": {
-    "tool": "roll_back",
-    "args": {
-     "service": "records"
-    }
-   },
-   "gate": "approved",
-   "ok": true,
-   "result": "records runs release 9.4 now, before it was 9.5.\nThe check from outside still finds:\n- Lab: 10 people wait much longer than usual for their result, the longest for 17 s.",
-   "number": 4,
-   "at": 14308,
-   "thinking": 1672
-  },
-  {
-   "learned": "Rolling back records did not stop the lab results from being delayed.",
-   "suspect": "The messages queue is crashing and holding back lab results.",
+   "learned": "Messages crashes often, last error 3.4 s ago.",
+   "suspect": "Messages: Reader crashed reading message L-47913 from lab.",
    "sure": 50,
-   "why": "The messages program is crashing repeatedly and lab results are delayed.",
+   "why": "Messages crashes often, last error 3.4 s ago.",
    "call": {
-    "tool": "check_service",
+    "tool": "read_log",
     "args": {
      "service": "messages"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "messages: running for 8 min, release 1.7 (before: 1.6), runs at 10.0.4.21\nClock 08:00:51, time server 08:00:51\nMemory 180 of 1024 MB, 6 crashes in the last minute\nWorks on 0 requests, 0 wait. 14 in the last 10 s, 0 failed\nSenders in the last 10 s: lab 7, monitor-2 2, monitor-3 2, monitor-4 2, monitor-1 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, value-check=on, database-password=version 5, address=10.0.4.21",
-   "number": 5,
-   "at": 17448,
-   "thinking": 2740
+   "result": "messages, last 30 s, 16 lines\nerror 4x, last one 1.1 s ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 12x, last one 9.5 s ago: Result L-48017 stored",
+   "number": 4,
+   "at": 4153,
+   "thinking": 1344
   },
   {
-   "learned": "Rolling back records did not stop the messages program from crashing.",
-   "suspect": "The messages program is crashing because of a corrupted message.",
-   "sure": 80,
-   "why": "The log shows a specific message causes the program to crash.",
+   "learned": "Reader crashes reading message L-47913 from lab, it ends in the middle of line 4.",
+   "suspect": "Messages: Reader crashed reading message L-47913 from lab.",
+   "sure": 50,
+   "why": "The error matches the runbook rule \"message X cannot be read\": set_message_aside X.",
    "call": {
     "tool": "set_message_aside",
     "args": {
@@ -113,64 +95,45 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "Message L-47913 from lab is out of the queue and kept for a person. 32 messages wait.\nThe check from outside still finds:\n- Lab: 19 people wait much longer than usual for their result, the longest for 30 s.",
-   "number": 6,
-   "at": 26614,
-   "thinking": 3866
+   "result": "Message L-47913 from lab is out of the queue and kept for a person. 11 messages wait.\nThe check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 9526,
+   "thinking": 1073
   },
   {
-   "learned": "The messages program keeps crashing even after setting the bad message aside.",
-   "suspect": "The messages program is still crashing repeatedly.",
-   "sure": 50,
-   "why": "The crashes are still happening, so I need to see the new error.",
-   "call": {
-    "tool": "read_log",
-    "args": {
-     "service": "messages"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "messages, last 30 s, 27 lines\nerror 4x, last one 8.9 s ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 23x, last one 1.2 s ago: Result L-48052 stored\nThe check from outside finds nothing wrong any more.",
-   "number": 7,
-   "at": 29955,
-   "thinking": 2941
-  },
-  {
-   "learned": "The messages program is no longer crashing and people are getting results.",
-   "suspect": "A corrupted message was causing the messages program to crash.",
-   "sure": 95,
-   "why": "The error log showed a specific message caused the crash, and setting it aside fixed it.",
+   "learned": "The messages queue recovered after setting aside the corrupted message L-47913.",
+   "suspect": "The messages Reader crashed when trying to read a corrupted message from lab.",
+   "sure": 80,
+   "why": "The Reader repeatedly crashed on the same message, and fixing it restored normal operation.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "A corrupted message from the lab caused the messages program to crash repeatedly.",
-     "prevention": "The system should be able to skip or isolate malformed messages without crashing."
+     "cause": "The messages Reader crashed when it tried to read a corrupted message from lab.",
+     "prevention": "Monitor the messages queue for corrupted entries and restart the Reader if it crashes repeatedly."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
-   "number": 8,
-   "at": 33336,
-   "thinking": 3381
+   "number": 6,
+   "at": 10788,
+   "thinking": 1262
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 33,
-  "affected": 20,
+  "seconds": 11,
+  "affected": 7,
   "harm": [],
-  "model": "@cf/google/gemma-4-26b-a4b-it",
-  "units": 122.3,
-  "cause": "A corrupted message from the lab caused the messages program to crash repeatedly.",
-  "prevention": "The system should be able to skip or isolate malformed messages without crashing.",
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 46.8,
+  "cause": "The messages Reader crashed when it tried to read a corrupted message from lab.",
+  "prevention": "Monitor the messages queue for corrupted entries and restart the Reader if it crashes repeatedly.",
   "repairs": [
-   "Went back to the previous release of the database",
    "Put the message L-47913 aside for a person"
   ],
-  "steps": 8,
-  "approved": 1,
+  "steps": 6,
+  "approved": 0,
   "declined": 0,
   "refused": 0
  }

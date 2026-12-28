@@ -1,0 +1,153 @@
+{
+ "id": "memory-leak-1",
+ "breaks": [
+  {
+   "fault": "memory-leak",
+   "variant": 1
+  }
+ ],
+ "seed": 125,
+ "date": "2026-12-28",
+ "alarms": [
+  "Doctors: 2 of 12 people cannot be treated.",
+  "Pharmacy: 2 of 14 people do not get their medicine."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.5 requests/s, 4% failed, 95% within 277 ms, memory 18%\nrooms: up 21 h, 7.4 requests/s, 3% failed, 95% within 169 ms, memory 74%\nlab: up 5 h, 2.0 requests/s, 5% failed, 95% within 500 ms, memory 18%\npharmacy: up 9 days, 3.1 requests/s, 6% failed, 95% within 317 ms, memory 18%\nrecords: crashed, 1 crashes in a minute\nmessages: up 8 min, 1.4 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 8.0 requests/s, 5% failed, 95% within 74 ms, memory 18%\nAlarm for 400 ms: Doctors: 2 of 12 people cannot be treated.\nAlarm for 400 ms: Pharmacy: 2 of 14 people do not get their medicine.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n3.8 s ago, p.lindgren: lab: requests-at-once from 8 to 10\n3.8 s ago, a.kovacs: records: keep-answers from 50 to all\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Records crashed, pharmacy and lab have high request rates.",
+   "suspect": "Records crashed after change to keep-answers.",
+   "sure": 80,
+   "why": "Recent change to records likely caused the crash.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "records"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "records, last 30 s, 2 lines\nerror 4.1 s ago: Crashed: out of memory, all 1024 MB are used\ninfo 2.2 s ago: Started",
+   "number": 3,
+   "at": 3771,
+   "thinking": 2571
+  },
+  {
+   "learned": "Records crashed after change to keep-answers from 50 to all.",
+   "suspect": "Records: out of memory after change to keep-answers.",
+   "sure": 80,
+   "why": "The runbook says \"out of memory: change_setting back that keeps too much, then restart\".",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "records",
+     "setting": "keep-answers",
+     "value": "50"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "keep-answers of records is 50 now, before it was all.\nThe check from outside finds nothing wrong any more.",
+   "number": 4,
+   "at": 12628,
+   "thinking": 2557
+  },
+  {
+   "learned": "",
+   "suspect": "Records: out of memory after change to keep-answers.",
+   "sure": 80,
+   "why": "The AI gave no answer that can be carried out, so the code looks at the next place.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "records"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "records: running for 6.9 s, release 9.4 (before: 9.3), runs at 10.0.4.20\nClock 08:00:48, time server 08:00:48\nMemory 756 of 1024 MB, 2 crashes in the last minute\nWorks on 0 requests, 0 wait. 255 in the last 10 s, 54 failed\nSenders in the last 10 s: badges 128, rooms 38, pharmacy 34, lab 26, front-desk 22, messages 7\nBlocked senders: none\nSettings: requests-at-once=60, log-level=normal, badge-check=on, connections=4, login=on, keep-answers=50, address=10.0.4.20\nThe check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 15386,
+   "rejected": [
+    {
+     "call": "restart {\"service\":\"records\"}",
+     "reason": "Everything works again, so nothing is left to repair. Finish now."
+    },
+    {
+     "call": "finish {\"cause\":\"The records program crashed from out of memory after a recent change set keep-answers to all, but reducing it to 50 fixed the problem.\"}",
+     "reason": "finish needs cause, prevention. You gave no prevention."
+    }
+   ],
+   "thinking": 2358
+  },
+  {
+   "learned": "Records is stable after reducing keep-answers to 50.",
+   "suspect": "Records program out of memory after setting keep-answers to all.",
+   "sure": 80,
+   "why": "The crash is fixed, but we need to state the prevention for future changes.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The records program crashed from out of memory after a recent change set keep-answers to all, but reducing it to 50 fixed the problem.",
+     "prevention": "Never set keep-answers to all, keep it at a lower value like 50 to avoid memory exhaustion."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 6,
+   "at": 17039,
+   "thinking": 1653
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 17,
+  "affected": 11,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 63,
+  "cause": "The records program crashed from out of memory after a recent change set keep-answers to all, but reducing it to 50 fixed the problem.",
+  "prevention": "Never set keep-answers to all, keep it at a lower value like 50 to avoid memory exhaustion.",
+  "repairs": [
+   "Set keep-answers of the database to \"50\""
+  ],
+  "steps": 6,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

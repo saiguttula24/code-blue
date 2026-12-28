@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "The messages program is crashing repeatedly.",
-   "suspect": "The messages program is crashing frequently.",
+   "learned": "Messages queue has 3 crashes per minute and high memory usage.",
+   "suspect": "Messages program crashes repeatedly.",
    "sure": 50,
-   "why": "I need to see the error messages to understand why it crashes.",
+   "why": "Crashes cause lab results to be delayed.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,16 +59,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "messages, last 30 s, 14 lines\nerror 3x, last one 3.8 s ago: Reader crashed: message D-19988 from monitor-4 cannot be read, line 2 has no value\ninfo 11x, last one 8.8 s ago: Result L-48016 stored",
+   "result": "messages, last 30 s, 14 lines\nerror 3x, last one 2.7 s ago: Reader crashed: message D-19988 from monitor-4 cannot be read, line 2 has no value\ninfo 11x, last one 7.7 s ago: Result L-48016 stored",
    "number": 3,
-   "at": 3345,
-   "thinking": 2145
+   "at": 2267,
+   "thinking": 1067
   },
   {
-   "learned": "Messages program crashes 3x/min, Reader crashed reading D-19988.",
-   "suspect": "Messages program crashes frequently.",
+   "learned": "Messages program crashes repeatedly, reading message D-19988 fails.",
+   "suspect": "Messages: Reader crashed on message D-19988.",
    "sure": 50,
-   "why": "Crashes prevent results from being read, causing long waits.",
+   "why": "Reader crashed 3 times in a minute, last error 2.7 s ago.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -77,91 +77,62 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "messages, last 30 s, 14 lines\nerror 5x, last one 5.8 s ago: Reader crashed: message D-19988 from monitor-4 cannot be read, line 2 has no value\ninfo 9x, last one 21 s ago: Result L-48016 stored",
+   "result": "messages, last 30 s, 15 lines\nerror 4x, last one 249 ms ago: Reader crashed: message D-19988 from monitor-4 cannot be read, line 2 has no value\ninfo 11x, last one 9.2 s ago: Result L-48016 stored",
    "number": 4,
-   "at": 15311,
-   "thinking": 11566
+   "at": 3790,
+   "thinking": 1123
   },
   {
-   "learned": "",
-   "suspect": "Messages program crashes frequently.",
+   "learned": "Reader crashed repeatedly on message D-19988 from monitor-4.",
+   "suspect": "Messages: Reader crashed on message D-19988.",
    "sure": 50,
-   "why": "The AI gave no answer that can be carried out, so the code looks at the next usual place.",
+   "why": "Runbook says set_message_aside X for \"message X cannot be read\".",
    "call": {
-    "tool": "check_database",
-    "args": {}
+    "tool": "set_message_aside",
+    "args": {
+     "message": "D-19988"
+    }
    },
    "gate": "free",
    "ok": true,
-   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "result": "Message D-19988 from monitor-4 is out of the queue and kept for a person. 13 messages wait.\nThe check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 19675,
-   "thinking": 3964
+   "at": 10122,
+   "thinking": 1532
   },
   {
-   "learned": "Messages program crashes repeatedly on reading message D-19988 from monitor-4.",
-   "suspect": "Messages program crashes repeatedly on reading message D-19988 from monitor-4.",
-   "sure": 50,
-   "why": "Reader crashed errors repeat, need to check service or queue for root cause.",
+   "learned": "Message D-19988 caused Reader crashes, now aside.",
+   "suspect": "Reader crashed on message D-19988 from monitor-4.",
+   "sure": 80,
+   "why": "Reader crashes stopped, people wait no more.",
    "call": {
-    "tool": "check_service",
+    "tool": "finish",
     "args": {
-     "service": "messages"
+     "cause": "The Reader crashed when it tried to read message D-19988 from monitor-4.",
+     "prevention": "Set aside bad messages to keep the queue moving."
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "messages: running for 8 min, release 1.7 (before: 1.6), runs at 10.0.4.21\nClock 08:00:56, time server 08:00:56\nMemory 180 of 1024 MB, 7 crashes in the last minute\nWorks on 0 requests, 0 wait. 11 in the last 10 s, 0 failed\nSenders in the last 10 s: lab 6, monitor-4 2, monitor-3 1, monitor-1 1, monitor-2 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, value-check=on, database-password=version 5, address=10.0.4.21",
+   "result": "The check from outside finds nothing wrong any more.",
    "number": 6,
-   "at": 23378,
-   "thinking": 3303
-  },
-  {
-   "learned": "",
-   "suspect": "Messages program crashes repeatedly on reading message D-19988 from monitor-4.",
-   "sure": 50,
-   "why": "The AI gave no answer that can be carried out, so the code looks at the next usual place.",
-   "call": {
-    "tool": "check_queue",
-    "args": {}
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "46 messages wait, the oldest for 34 s\nFirst in line: D-19988 from monitor-4, tried 8 times, line 2 has no value\nIts text: DEV|monitor-4 / OBX|battery| / END\nThe reader crashed 8 times in the last minute.\nHeld back by the value check: none\nSet aside for a person: none",
-   "number": 7,
-   "at": 30798,
-   "thinking": 7020
-  },
-  {
-   "learned": "",
-   "suspect": "Messages program crashes repeatedly on reading message D-19988 from monitor-4.",
-   "sure": 50,
-   "why": "The AI gave no answer that can be carried out, and the code has looked everywhere.",
-   "call": {
-    "tool": "call_a_person",
-    "args": {
-     "reason": "The AI gave no answer that can be carried out."
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "A person takes over.",
-   "number": 8,
-   "at": 46035,
-   "thinking": 15237
+   "at": 12250,
+   "thinking": 2128
   }
  ],
  "report": {
-  "outcome": "called-a-person",
-  "seconds": 46,
-  "affected": 33,
+  "outcome": "repaired",
+  "seconds": 12,
+  "affected": 9,
   "harm": [],
-  "model": "@cf/google/gemma-4-26b-a4b-it and @cf/zai-org/glm-4.7-flash",
-  "units": 158.5,
-  "cause": "",
-  "prevention": "",
-  "repairs": [],
-  "steps": 8,
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 45.7,
+  "cause": "The Reader crashed when it tried to read message D-19988 from monitor-4.",
+  "prevention": "Set aside bad messages to keep the queue moving.",
+  "repairs": [
+   "Put the message D-19988 aside for a person"
+  ],
+  "steps": 6,
   "approved": 0,
   "declined": 0,
   "refused": 0

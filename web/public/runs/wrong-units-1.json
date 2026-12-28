@@ -47,44 +47,26 @@
    "thinking": 0
   },
   {
-   "learned": "The lab is experiencing delays in delivering results to patients.",
-   "suspect": "The lab program might be failing to send results.",
-   "sure": 20,
-   "why": "I need to see if the lab is actually sending results or failing.",
-   "call": {
-    "tool": "read_log",
-    "args": {
-     "service": "lab"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "lab, last 30 s, 20 lines\ninfo 19x, last one 440 ms ago: Sample of visit 48028 tested, result sent\ninfo 8.6 s ago: Started",
-   "number": 3,
-   "at": 4581,
-   "thinking": 3381
-  },
-  {
-   "learned": "The lab program is running and says it sent results.",
-   "suspect": "The messages queue might be holding back the lab results.",
-   "sure": 30,
-   "why": "The lab says it sent results, but they haven't arrived in records.",
+   "learned": "Two patients wait longer than usual for lab results, longest 3.0 seconds.",
+   "suspect": "Messages: queue holds back lab results.",
+   "sure": 50,
+   "why": "Lab results are sent to messages, and patients wait for them.",
    "call": {
     "tool": "check_queue",
     "args": {}
    },
    "gate": "free",
    "ok": true,
-   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: 12 results, for example L-48032 (hemoglobin 161 is not possible, expected 3 to 25 g/dL), L-48034 (hemoglobin 117 is not possible, expected 3 to 25 g/dL), L-48035 (hemoglobin 120 is not possible, expected 3 to 25 g/dL)\nSet aside for a person: none",
-   "number": 4,
-   "at": 11220,
-   "thinking": 6239
+   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: 5 results, for example L-48022 (hemoglobin 131 is not possible, expected 3 to 25 g/dL), L-48023 (hemoglobin 134 is not possible, expected 3 to 25 g/dL), L-48025 (hemoglobin 140 is not possible, expected 3 to 25 g/dL)\nSet aside for a person: none",
+   "number": 3,
+   "at": 2234,
+   "thinking": 1034
   },
   {
-   "learned": "The lab results are being held back because values seem impossible.",
-   "suspect": "The lab program is sending incorrect hemoglobin values.",
+   "learned": "Lab results are held back because hemoglobin values exceed the allowed range.",
+   "suspect": "Lab results are held back by value check.",
    "sure": 80,
-   "why": "The runbook says to roll back the program that holds results back.",
+   "why": "The runbook says \"Results are held back as not possible: roll_back the program that sends them, then send_again results.\".",
    "call": {
     "tool": "roll_back",
     "args": {
@@ -93,16 +75,52 @@
    },
    "gate": "approved",
    "ok": true,
-   "result": "lab runs release 5.1 now, before it was 5.3.\nThe check from outside finds less than before, but still:\n- Lab: 17 people wait for a result that is not on its way to them.",
-   "number": 5,
-   "at": 24768,
-   "thinking": 2848
+   "result": "lab runs release 5.1 now, before it was 5.3.\nThe check from outside finds less than before, but still:\n- Lab: 9 people wait for a result that is not on its way to them.",
+   "number": 4,
+   "at": 14845,
+   "thinking": 911
   },
   {
-   "learned": "Rolling back the lab program reduced the error rate but results are still missing.",
-   "suspect": "The lab results are still being held back by the messages queue.",
+   "learned": "Lab results are still held back after rolling back to release 5.1.",
+   "suspect": "Value check in lab release 5.3 rejects hemoglobin values.",
    "sure": 50,
-   "why": "The runbook says to send the results again after rolling back the program.",
+   "why": "Rollback reduced rejections but did not fix the issue completely.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab, last 30 s, 24 lines\ninfo 22x, last one 183 ms ago: Sample of visit 48041 tested, result sent\ninfo 2x, last one 9.4 s ago: Started",
+   "number": 5,
+   "at": 16753,
+   "thinking": 1508
+  },
+  {
+   "learned": "Lab release 5.3 rejects hemoglobin values above 25 g/dL, but roll_back to 5.1 left 9 people waiting.",
+   "suspect": "Lab release 5.1 still has the value check rejecting high hemoglobin results.",
+   "sure": 50,
+   "why": "Roll_back reduced the held-back results but did not stop the rejection of high hemoglobin values.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab, last 30 s, 24 lines\ninfo 22x, last one 1.8 s ago: Sample of visit 48041 tested, result sent\ninfo 2x, last one 11 s ago: Started",
+   "number": 6,
+   "at": 18376,
+   "thinking": 1223
+  },
+  {
+   "learned": "Lab release 5.1 still rejects high hemoglobin results, but the queue shows no held messages and the log has no errors.",
+   "suspect": "Lab rejects high hemoglobin results, but the queue shows no held messages and the log has no errors.",
+   "sure": 50,
+   "why": "The runbook says if results are held back as not possible, roll_back the program that sends them, then send_again results.",
    "call": {
     "tool": "send_again",
     "args": {
@@ -111,45 +129,51 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "lab has sent 17 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
-   "number": 6,
-   "at": 28810,
-   "thinking": 3442
+   "result": "lab has sent 9 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
+   "number": 7,
+   "at": 22541,
+   "rejected": [
+    {
+     "call": "read_log {\"service\":\"lab\"}",
+     "reason": "You have looked at exactly this twice, and nothing was changed since. Look somewhere else or repair something."
+    }
+   ],
+   "thinking": 3665
   },
   {
-   "learned": "The lab results are now arriving and the queue is clear.",
-   "suspect": "The lab software was incorrectly rejecting valid results.",
-   "sure": 100,
-   "why": "The queue was holding results due to impossible values after a lab update.",
+   "learned": "All results are now sent and waiting.",
+   "suspect": "Lab release 5.3 rejected high hemoglobin values.",
+   "sure": 90,
+   "why": "Rolling back to 5.1 and resending fixed the problem.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The new lab software release was incorrectly flagging valid results as impossible.",
-     "prevention": "Test new lab guidelines with real data before releasing to production."
+     "cause": "Lab release 5.3 rejected high hemoglobin values as impossible.",
+     "prevention": "Use release 5.1 or fix the value check to allow higher hemoglobin levels."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
-   "number": 7,
-   "at": 33508,
-   "thinking": 4698
+   "number": 8,
+   "at": 24176,
+   "thinking": 1635
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 34,
-  "affected": 17,
+  "seconds": 24,
+  "affected": 9,
   "harm": [],
-  "model": "@cf/google/gemma-4-26b-a4b-it",
-  "units": 96.8,
-  "cause": "The new lab software release was incorrectly flagging valid results as impossible.",
-  "prevention": "Test new lab guidelines with real data before releasing to production.",
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 86.3,
+  "cause": "Lab release 5.3 rejected high hemoglobin values as impossible.",
+  "prevention": "Use release 5.1 or fix the value check to allow higher hemoglobin levels.",
   "repairs": [
    "Went back to the previous release of the lab",
    "Sent the missing results once more"
   ],
-  "steps": 7,
+  "steps": 8,
   "approved": 1,
   "declined": 0,
   "refused": 0

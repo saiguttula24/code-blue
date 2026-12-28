@@ -47,28 +47,28 @@
    "thinking": 0
   },
   {
-   "learned": "Pharmacy is missing some medicine deliveries.",
-   "suspect": "The lab is failing many requests.",
-   "sure": 40,
-   "why": "The lab has a high failure rate and is not working correctly.",
+   "learned": "Lab and badges have high failure rates, badges moved to a new machine recently.",
+   "suspect": "Badges: wrong password for user records.",
+   "sure": 50,
+   "why": "Badges moved to new machine, lab has high failures, likely password mismatch with records.",
    "call": {
     "tool": "read_log",
     "args": {
-     "service": "lab"
+     "service": "badges"
     }
    },
    "gate": "free",
    "ok": true,
-   "result": "lab, last 30 s, 19 lines\nerror 5x, last one 60 ms ago: Sample of visit 48020 not tested: badges: records refused the badge of badges, not valid before 08:12:34, now it is 08:00:34\nerror 2x, last one 3.7 s ago: New results not found: badges: records refused the badge of badges, not valid before 08:12:30, now it is 08:00:30\ninfo 12x, last one 5.8 s ago: Sample of visit 48017 tested, result sent",
+   "result": "badges, last 30 s, 31 lines\nerror 14x, last one 8 ms ago: room-5 cannot sign in: records refused the badge of badges, not valid before 08:12:33, now it is 08:00:33\nerror 6x, last one 479 ms ago: counter-2 cannot sign in: records refused the badge of badges, not valid before 08:12:33, now it is 08:00:33\nerror 5x, last one 741 ms ago: desk-4 cannot sign in: records refused the badge of badges, not valid before 08:12:33, now it is 08:00:33\nerror 4x, last one 375 ms ago: chair-1 cannot sign in: records refused the badge of badges, not valid before 08:12:33, now it is 08:00:33\nerror 2x, last one 3.3 s ago: screen cannot sign in: records refused the badge of badges, not valid before 08:12:30, now it is 08:00:30",
    "number": 3,
-   "at": 3823,
-   "thinking": 2623
+   "at": 3399,
+   "thinking": 2199
   },
   {
-   "learned": "The lab reports that records is refusing badges because they are not valid yet.",
-   "suspect": "The clock on the badges or records system is wrong.",
+   "learned": "Badges logs show records refused badge because not valid before 08:12:33, now 08:00:33.",
+   "suspect": "Badges clock is wrong, records is not using old password.",
    "sure": 80,
-   "why": "The log shows a badge is not valid until 08:12, but it is 08:00.",
+   "why": "Runbook says a badge refused because of its time means a clock is wrong.",
    "call": {
     "tool": "check_service",
     "args": {
@@ -77,16 +77,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "badges: running for 9 days, release 3.1 (before: 3.0), runs at 10.0.4.17\nClock 08:12:38, time server 08:00:38\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 93 in the last 10 s, 77 failed\nSenders in the last 10 s: rooms 46, pharmacy 17, front-desk 16, lab 13, messages 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, badge-validity=60 s, database-password=version 7, address=10.0.4.17",
+   "result": "badges: running for 9 days, release 3.1 (before: 3.0), runs at 10.0.4.17\nClock 08:12:36, time server 08:00:36\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 84 in the last 10 s, 52 failed\nSenders in the last 10 s: rooms 35, pharmacy 19, lab 14, front-desk 13, messages 3\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, badge-validity=60 s, database-password=version 7, address=10.0.4.17",
    "number": 4,
-   "at": 7596,
-   "thinking": 3373
+   "at": 5513,
+   "thinking": 1714
   },
   {
-   "learned": "The badges clock is ahead of the time server.",
-   "suspect": "The badges clock is wrong.",
-   "sure": 90,
-   "why": "The log shows badges is using a future time.",
+   "learned": "Badges clock shows 08:12:36 but records expects 08:00:33, so the clock is wrong.",
+   "suspect": "Badges clock is wrong.",
+   "sure": 80,
+   "why": "The runbook says a badge is refused because of its time when a clock is wrong.",
    "call": {
     "tool": "set_clock",
     "args": {
@@ -97,38 +97,38 @@
    "ok": true,
    "result": "The clock of badges was 12 min fast. It is right now.\nThe check from outside finds nothing wrong any more.",
    "number": 5,
-   "at": 14756,
-   "thinking": 2860
+   "at": 10866,
+   "thinking": 1553
   },
   {
-   "learned": "The clock of badges was 12 minutes fast and is now corrected.",
-   "suspect": "The badges program had the wrong time.",
-   "sure": 100,
-   "why": "The clock error was fixed and the system is working.",
+   "learned": "Badges clock was 12 minutes fast, causing records to reject sign-ins.",
+   "suspect": "Badges clock is wrong.",
+   "sure": 80,
+   "why": "Clock was 12 minutes ahead, making records reject badge sign-ins.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The badges program had a clock that was twelve minutes fast.",
-     "prevention": "Check the time server synchronization for the badges program."
+     "cause": "The clock of badges was 12 minutes fast, so records refused sign-ins.",
+     "prevention": "Set the clock of badges to the correct time."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 6,
-   "at": 19337,
-   "thinking": 4581
+   "at": 12995,
+   "thinking": 2129
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 19,
-  "affected": 25,
+  "seconds": 13,
+  "affected": 19,
   "harm": [],
-  "model": "@cf/google/gemma-4-26b-a4b-it",
-  "units": 90.4,
-  "cause": "The badges program had a clock that was twelve minutes fast.",
-  "prevention": "Check the time server synchronization for the badges program.",
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 52.7,
+  "cause": "The clock of badges was 12 minutes fast, so records refused sign-ins.",
+  "prevention": "Set the clock of badges to the correct time.",
   "repairs": [
    "Set the clock of the badge service to the right time"
   ],

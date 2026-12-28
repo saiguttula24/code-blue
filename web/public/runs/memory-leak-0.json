@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Rooms crashed repeatedly in the last minute.",
-   "suspect": "Rooms program crashed after its recent change.",
+   "learned": "Rooms crashed a minute ago, a recent change increased keep-charts to all.",
+   "suspect": "Rooms crashed after change keep-charts to all.",
    "sure": 80,
-   "why": "Rooms crashed after setting keep-charts to all.",
+   "why": "Rooms crashed, recent change keep-charts to all likely caused it.",
    "call": {
     "tool": "read_log",
     "args": {
@@ -59,32 +59,16 @@
    },
    "gate": "free",
    "ok": true,
-   "result": "rooms, last 30 s, 61 lines\nerror 3.0 s ago: Crashed: out of memory, all 1024 MB are used\nwarning 2x, last one 607 ms ago: Chart of patient 34592 has 42 pictures\ninfo 34x, last one 501 ms ago: Chart of patient 26187 opened in room-7, visit 48030\ninfo 23x, last one 4.2 s ago: Prescription for patient 18754 sent, pharmacy says it has arrived\ninfo 1.1 s ago: Started",
+   "result": "rooms, last 30 s, 60 lines\nerror 2.4 s ago: Crashed: out of memory, all 1024 MB are used\nwarning 2x, last one 9 ms ago: Chart of patient 34592 has 42 pictures\ninfo 33x, last one 9 ms ago: Chart of patient 34592 opened in room-1, visit 48025\ninfo 23x, last one 3.6 s ago: Prescription for patient 18754 sent, pharmacy says it has arrived\ninfo 494 ms ago: Started",
    "number": 3,
-   "at": 2518,
-   "thinking": 1318
+   "at": 1920,
+   "thinking": 720
   },
   {
-   "learned": "",
-   "suspect": "Rooms program crashed after its recent change.",
+   "learned": "Rooms crashed out of memory after change keep-charts to all.",
+   "suspect": "Rooms: out of memory after keep-charts to all.",
    "sure": 80,
-   "why": "The AI gave no answer that can be carried out, so the code looks at the next usual place.",
-   "call": {
-    "tool": "check_database",
-    "args": {}
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
-   "number": 4,
-   "at": 9279,
-   "thinking": 6361
-  },
-  {
-   "learned": "Rooms crashed with out of memory after its recent change.",
-   "suspect": "Rooms: out of memory after change keep-charts from 15 to all.",
-   "sure": 80,
-   "why": "The log shows the crash reason and the recent change that likely caused it.",
+   "why": "Runbook says change_setting back that keeps too much, then restart.",
    "call": {
     "tool": "change_setting",
     "args": {
@@ -95,81 +79,44 @@
    },
    "gate": "approved",
    "ok": true,
-   "result": "keep-charts of rooms is 15 now, before it was all.\nThe check from outside still finds:\n- Doctors: 15 of 15 people cannot be treated.",
-   "number": 5,
-   "at": 19297,
-   "thinking": 1718
+   "result": "keep-charts of rooms is 15 now, before it was all.\nThe check from outside finds nothing wrong any more.",
+   "number": 4,
+   "at": 12029,
+   "thinking": 1309
   },
   {
-   "learned": "Changing keep-charts to 15 did not stop the crashes.",
-   "suspect": "Rooms: out of memory, 1024 MB used.",
-   "sure": 50,
-   "why": "The setting change did not fix the crash, so the memory problem persists.",
-   "call": {
-    "tool": "check_service",
-    "args": {
-     "service": "rooms"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "rooms: running for 2.8 s, release 4.1 (before: 4.0), runs at 10.0.4.12\nClock 08:00:53, time server 08:00:53\nMemory 664 of 1024 MB, 3 crashes in the last minute\nWorks on 5 requests, 0 wait. 69 in the last 10 s, 46 failed\nSenders in the last 10 s: room-4 9, room-8 9, room-5 9, room-3 9, room-2 9, room-7 9, room-1 8, room-6 7\nBlocked senders: none\nSettings: requests-at-once=24, log-level=normal, badge-check=on, keep-charts=15, database-password=version 2, address=10.0.4.12",
-   "number": 6,
-   "at": 21423,
-   "thinking": 1726
-  },
-  {
-   "learned": "Rooms is out of memory and crashes repeatedly.",
-   "suspect": "Rooms: out of memory, 1024 MB used.",
+   "learned": "Rooms stopped because it used all memory after keep-charts was set to all.",
+   "suspect": "Rooms: out of memory after keep-charts to all.",
    "sure": 80,
-   "why": "The log shows \"Crashed: out of memory, all 1024 MB are used\" and memory is still high after the change.",
-   "call": {
-    "tool": "restart",
-    "args": {
-     "service": "rooms"
-    }
-   },
-   "gate": "free",
-   "ok": true,
-   "result": "rooms was restarted. It is running now, release 4.1.\nThe check from outside finds nothing wrong any more.",
-   "number": 7,
-   "at": 33478,
-   "thinking": 6855
-  },
-  {
-   "learned": "Rooms restarted and now runs without crashes.",
-   "suspect": "Rooms out of memory, 1024 MB used.",
-   "sure": 90,
-   "why": "Restart fixed the crashes, so memory was the cause.",
+   "why": "The setting change fixed the crash and memory usage.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "Rooms ran out of memory, using all 1024 MB, causing crashes.",
-     "prevention": "Set keep-charts to 15 to limit chart data, and monitor memory usage."
+     "cause": "Rooms used all memory after keep-charts was set to all, causing it to crash.",
+     "prevention": "Keep keep-charts at 15 to avoid using all memory."
     }
    },
    "gate": "free",
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
-   "number": 8,
-   "at": 40161,
-   "thinking": 6683
+   "number": 5,
+   "at": 13244,
+   "thinking": 1215
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 40,
-  "affected": 22,
+  "seconds": 13,
+  "affected": 8,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 82.8,
-  "cause": "Rooms ran out of memory, using all 1024 MB, causing crashes.",
-  "prevention": "Set keep-charts to 15 to limit chart data, and monitor memory usage.",
+  "units": 35,
+  "cause": "Rooms used all memory after keep-charts was set to all, causing it to crash.",
+  "prevention": "Keep keep-charts at 15 to avoid using all memory.",
   "repairs": [
-   "Set keep-charts of the doctors' rooms to \"15\"",
-   "Restarted the doctors' rooms"
+   "Set keep-charts of the doctors' rooms to \"15\""
   ],
-  "steps": 8,
+  "steps": 5,
   "approved": 1,
   "declined": 0,
   "refused": 0

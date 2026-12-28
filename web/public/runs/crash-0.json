@@ -47,10 +47,10 @@
    "thinking": 0
   },
   {
-   "learned": "Pharmacy is stopped since maintenance switched it off.",
+   "learned": "Pharmacy is stopped since a maintenance script switched it off.",
    "suspect": "Pharmacy is stopped.",
-   "sure": 100,
-   "why": "The log shows maintenance switched pharmacy off 2.3 s ago.",
+   "sure": 90,
+   "why": "The maintenance script switched it off, so restart it.",
    "call": {
     "tool": "restart",
     "args": {
@@ -61,18 +61,18 @@
    "ok": true,
    "result": "pharmacy was restarted. It is running now, release 3.2.\nThe check from outside finds nothing wrong any more.",
    "number": 3,
-   "at": 6544,
-   "thinking": 1544
+   "at": 6067,
+   "thinking": 1067
   },
   {
-   "learned": "Pharmacy was stopped by a maintenance script and restarted.",
-   "suspect": "Pharmacy was stopped by maintenance script.",
-   "sure": 100,
-   "why": "Restart fixed the alarm and restored service.",
+   "learned": "Restarting pharmacy fixed the problem.",
+   "suspect": "Pharmacy was stopped by a maintenance script.",
+   "sure": 95,
+   "why": "The maintenance script switched off pharmacy, and restarting it restored service.",
    "call": {
     "tool": "finish",
     "args": {
-     "cause": "The pharmacy was stopped by a maintenance script.",
+     "cause": "The pharmacy was stopped by a maintenance script, so doctors could not get prescriptions.",
      "prevention": "Do not run maintenance scripts that stop critical services without supervision."
     }
    },
@@ -80,18 +80,18 @@
    "ok": true,
    "result": "The check from outside finds nothing wrong any more.",
    "number": 4,
-   "at": 9385,
-   "thinking": 2841
+   "at": 7655,
+   "thinking": 1588
   }
  ],
  "report": {
   "outcome": "repaired",
-  "seconds": 9,
-  "affected": 5,
+  "seconds": 8,
+  "affected": 2,
   "harm": [],
   "model": "@cf/zai-org/glm-4.7-flash",
-  "units": 20.5,
-  "cause": "The pharmacy was stopped by a maintenance script.",
+  "units": 21.2,
+  "cause": "The pharmacy was stopped by a maintenance script, so doctors could not get prescriptions.",
   "prevention": "Do not run maintenance scripts that stop critical services without supervision.",
   "repairs": [
    "Restarted the pharmacy"
