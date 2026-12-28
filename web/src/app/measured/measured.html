@@ -1,0 +1,61 @@
+<h2>
+  It repaired {{ byEngineer() }} of {{ total() }} breakdowns. Restarting repaired {{ byScript() }}.
+</h2>
+<div class="words">
+  <p>
+    We broke the hospital {{ total() }} times and sent the engineer. It never heard what was broken,
+    and all of its questions were answered with yes. The same breakdowns also went to a script that
+    restarts whatever is red, the usual first aid. A check from outside decided what counts as
+    repaired.
+  </p>
+  <p>
+    Measured on {{ date() }} with {{ model() }}. Half of the repairs took at most
+    {{ halfTime() }} seconds, and on average a run cost {{ price() }}. No run was left out, and you
+    can watch every one of them.
+  </p>
+  <p>
+    Every line is one run. <b>Black</b> means that the hospital works, <b class="blue">blue</b> that
+    it does not. Choose a line of the engineer to watch that run.
+  </p>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col"><span class="spoken">What was broken</span></th>
+      <th scope="col">AI engineer</th>
+      <th scope="col">Script that restarts</th>
+    </tr>
+  </thead>
+  @for (group of groups(); track group.name) {
+    <tbody>
+      @for (run of group.runs; track run.id; let first = $first) {
+        <tr>
+          @if (first) {
+            <th scope="rowgroup" [attr.rowspan]="group.runs.length">{{ group.name }}</th>
+          }
+          <td>
+            <button type="button" (click)="watched.emit(run.breaks)">
+              <svg [attr.viewBox]="box" preserveAspectRatio="none" aria-hidden="true">
+                <title>{{ run.words }}</title>
+                <path [attr.d]="run.engineer.before" />
+                <path class="trouble" [attr.d]="run.engineer.trouble" />
+                <path [attr.d]="run.engineer.after" />
+              </svg>
+              <span class="spoken">{{ group.name }}: {{ run.words }}. Watch this run.</span>
+            </button>
+          </td>
+          <td>
+            <svg [attr.viewBox]="box" preserveAspectRatio="none" aria-hidden="true">
+              <title>{{ run.scriptWords }}</title>
+              <path [attr.d]="run.script.before" />
+              <path class="trouble" [attr.d]="run.script.trouble" />
+              <path [attr.d]="run.script.after" />
+            </svg>
+            <span class="spoken">The script: {{ run.scriptWords }}</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  }
+</table>

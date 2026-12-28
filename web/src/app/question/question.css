@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  padding: calc(var(--sq) * 0.9) var(--sq) var(--sq) var(--edge);
+  background: var(--blue);
+  color: #fff;
+}
+h2 {
+  font-size: var(--l);
+  font-weight: 650;
+  line-height: 1.08;
+}
+p {
+  margin-top: 0.6em;
+  line-height: 1.38;
+}
+.waiting {
+  font-size: var(--m);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.answers {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: calc(var(--mm) * 1.5);
+  margin-top: calc(var(--sq) * 0.8);
+}
+button {
+  min-height: calc(var(--sq) * 2.4);
+  padding: 0.4em 0.9em;
+  border: calc(var(--stroke) * 1.2) solid #fff;
+  background: none;
+  font-size: calc(var(--text) * 1.25);
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: left;
+}
+.yes {
+  background: #fff;
+  color: var(--blue);
+}
+.answers:not(.safe) button {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+}
+:focus-visible {
+  outline-color: #fff;
+}

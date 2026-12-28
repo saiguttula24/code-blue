@@ -1,0 +1,163 @@
+/*
+  On a phone the hospital stands between the words and the button, which is within reach of the thumb.
+  What is less important begins below the first screen. In a case the hospital stands on top.
+*/
+.stage {
+  display: grid;
+  grid-template-areas: 'top' 'intro' 'model' 'line' 'act';
+  grid-template-rows: auto auto minmax(9rem, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100svh + var(--press));
+}
+.choosing {
+  grid-template-areas: 'top' 'text' 'model' 'line';
+  grid-template-rows: auto auto 75vw auto;
+}
+.broken,
+.alarm,
+.repairing,
+.asking {
+  grid-template-areas: 'top' 'model' 'line' 'text';
+  grid-template-rows: auto minmax(8rem, 44svh) auto minmax(auto, 1fr);
+  height: 100svh;
+  min-height: 0;
+}
+/* The question needs about 31rem together with the title line and the pulse. A small phone has to scroll. */
+.asking {
+  grid-template-rows: auto clamp(8rem, 100svh - 31rem, 44svh) auto minmax(auto, 1fr);
+  height: auto;
+  min-height: 100svh;
+}
+main {
+  display: contents;
+}
+.repairing main,
+.asking main {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* The question stands at the end of the case file. */
+app-case-file {
+  flex: 1 1 0;
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--sq) * 2);
+  padding-inline: var(--edge);
+  white-space: nowrap;
+}
+.name {
+  font-size: var(--m);
+  font-weight: 700;
+  text-decoration: none;
+}
+:host-context(.emergency) .name span {
+  color: var(--blue);
+}
+nav {
+  display: flex;
+  gap: 1.4em;
+}
+.source {
+  flex: 1;
+  padding-inline: 1em;
+  text-align: right;
+}
+@media (max-width: 419px) {
+  .source span {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  .how-often {
+    display: none;
+  }
+}
+/* The hospital is as large as possible, and one corner of it stands in front of the line. */
+app-model {
+  grid-area: model;
+  margin-bottom: calc(var(--mm) * -4);
+  view-transition-name: hospital;
+}
+app-pulse-line {
+  --thread-goes: down;
+  grid-area: line;
+  view-transition-name: line;
+  height: calc(var(--sq) * 3);
+}
+.opening {
+  grid-area: line;
+  align-self: center;
+  padding-inline: var(--edge);
+  font-size: var(--small);
+}
+app-breaks {
+  grid-area: text;
+  padding: 0 var(--edge) var(--sq);
+}
+
+@media (min-width: 960px), (min-width: 560px) and (max-height: 500px) {
+  .stage {
+    grid-template-areas: 'top top' 'text model' 'line line';
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 33fr) minmax(0, 63fr);
+    height: min(100svh, 76vw);
+    min-height: 34rem;
+  }
+  .calm,
+  .ended {
+    grid-template-areas: 'top top' '. model' 'intro model' 'act model' '. model' 'line line';
+    grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1.2fr) auto;
+  }
+  .top {
+    z-index: 1;
+    height: calc(var(--sq) * 2.5);
+  }
+  app-model {
+    margin-block: calc(var(--sq) * -1.2) calc(var(--sq) * -1.4);
+    margin-right: calc(var(--sq) * -0.6);
+  }
+  app-pulse-line {
+    --thread-goes: up;
+    height: calc(var(--sq) * 4.5);
+  }
+  app-breaks {
+    padding: 0 0 0 var(--edge);
+  }
+}
+/* On a phone that is held sideways the words need more room, and only the list and the case scroll in their column. */
+@media (min-width: 560px) and (max-width: 959px) and (max-height: 500px) {
+  .stage {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 51fr);
+    height: auto;
+    min-height: 100svh;
+  }
+  .choosing,
+  .repairing {
+    height: 100svh;
+  }
+  app-pulse-line {
+    height: calc(var(--sq) * 3);
+  }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6em calc(var(--sq) * 2);
+  padding: var(--sq) var(--edge) calc(var(--sq) * 2);
+}
+footer p {
+  max-width: 34em;
+}
+footer ul {
+  display: flex;
+  gap: 1.4em;
+}

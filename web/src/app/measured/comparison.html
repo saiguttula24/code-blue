@@ -1,0 +1,19 @@
+<h3>What the help is worth</h3>
+<p>
+  We repeated {{ rows()[0].of }} of the breakdowns with less and less help. A beat is a breakdown
+  that was repaired. Where the line is flat, the hospital stayed broken.
+</p>
+<table>
+  @for (row of rows(); track row.name) {
+    <tr>
+      <th scope="row">{{ row.name }}</th>
+      <td class="line">
+        <svg [attr.viewBox]="box" preserveAspectRatio="none" aria-hidden="true">
+          <path [attr.d]="row.beating" />
+          <path class="flat" [attr.d]="row.flat" />
+        </svg>
+      </td>
+      <td class="count">{{ row.repaired }} of {{ row.of }}</td>
+    </tr>
+  }
+</table>

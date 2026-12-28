@@ -1,0 +1,139 @@
+{
+ "id": "missing-index-0",
+ "breaks": [
+  {
+   "fault": "missing-index",
+   "variant": 0
+  }
+ ],
+ "seed": 106,
+ "date": "2026-12-28",
+ "alarms": [
+  "Check-in: 2 people wait much longer than usual to be checked in, the longest for 5.8 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.0 requests/s, 0% failed, 95% within 269 ms, memory 18%\nrooms: up 21 h, 6.9 requests/s, 0% failed, 95% within 194 ms, memory 74%\nlab: up 5 h, 1.5 requests/s, 0% failed, 95% within 1.1 s, memory 18%\npharmacy: up 9 days, 3.1 requests/s, 0% failed, 95% within 229 ms, memory 18%\nrecords: up 9 days, 18.2 requests/s, 1% failed, 95% within 52 ms, memory 70%\nmessages: up 8 min, 1.3 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 7.2 requests/s, 0% failed, 95% within 131 ms, memory 18%\nAlarm for 400 ms: Check-in: 2 people wait much longer than usual to be checked in, the longest for 5.8 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n5.8 s ago, c.mwangi: pharmacy: label-language from English to both\n5.8 s ago, night job: records: cleaned up, 1 object removed\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Two people wait long at check-in, pharmacy changed label-language, records cleaned up.",
+   "suspect": "Front-desk is slow to answer.",
+   "sure": 50,
+   "why": "Check front-desk service for load, clock, memory, and recent logs.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: running for 26 h, release 2.3 (before: 2.2), runs at 10.0.4.11\nClock 08:00:38, time server 08:00:38\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 4 requests, 0 wait. 18 in the last 10 s, 2 failed\nSenders in the last 10 s: kiosk-2 5, kiosk-3 5, kiosk-1 4, desk-2 2, desk-1 1, desk-3 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, certificate-check=on, database-password=version 4, address=10.0.4.11",
+   "number": 3,
+   "at": 3544,
+   "thinking": 2344
+  },
+  {
+   "learned": "Front-desk is running but has 2 failed requests and many senders, suggesting a backend issue.",
+   "suspect": "Database or queue is causing the failures.",
+   "sure": 50,
+   "why": "Failed requests and many senders point to a backend problem.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 3 of 4 busy, 0 requests wait for one\nSlow search: 11x in 30 s by user front-desk, up to 3.0 s: SELECT id FROM patients WHERE name = ? AND born = ?. Plan: SCAN patients (48,000 rows)\nLong locks: none\nIndexes: results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "number": 4,
+   "at": 5679,
+   "thinking": 1735
+  },
+  {
+   "learned": "Front-desk waits 5.8s for patients, database shows SCAN on patients table.",
+   "suspect": "Slow SCAN search on patients table by front-desk.",
+   "sure": 80,
+   "why": "Runbook says: a slow search with SCAN in its plan → create_index on its table, for the first column after WHERE.",
+   "call": {
+    "tool": "create_index",
+    "args": {
+     "table": "patients",
+     "column": "name"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "The index patients_by_name on patients (name) is ready.\nThe check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 16342,
+   "thinking": 3763
+  },
+  {
+   "learned": "The index patients_by_name is ready and the check finds nothing wrong.",
+   "suspect": "Slow SCAN search on patients table by front-desk.",
+   "sure": 80,
+   "why": "The index fixed the slow search and people are checked in quickly now.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The front-desk program had a slow search on the patients table because it lacked an index on the name column, causing a full table scan.",
+     "prevention": "Create an index on the name column of the patients table to speed up name-based searches."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 6,
+   "at": 22047,
+   "thinking": 5705
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 22,
+  "affected": 24,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 46.6,
+  "cause": "The front-desk program had a slow search on the patients table because it lacked an index on the name column, causing a full table scan.",
+  "prevention": "Create an index on the name column of the patients table to speed up name-based searches.",
+  "repairs": [
+   "Created an index on name in the table patients"
+  ],
+  "steps": 6,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

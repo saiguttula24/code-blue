@@ -1,0 +1,248 @@
+{
+ "id": "wrong-address-1",
+ "breaks": [
+  {
+   "fault": "wrong-address",
+   "variant": 1
+  }
+ ],
+ "seed": 123,
+ "date": "2026-12-28",
+ "alarms": [
+  "Lab: 2 people wait much longer than usual for their result, the longest for 4.6 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.1 requests/s, 0% failed, 95% within 270 ms, memory 18%\nrooms: up 21 h, 7.5 requests/s, 0% failed, 95% within 149 ms, memory 74%\nlab: up 5 h, 2.2 requests/s, 0% failed, 95% within 457 ms, memory 18%\npharmacy: up 9 days, 3.2 requests/s, 0% failed, 95% within 146 ms, memory 18%\nrecords: up 9 days, 19.8 requests/s, 0% failed, 95% within 6 ms, memory 70%\nmessages: up 8 min, 0.8 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 5.9 s, 7.8 requests/s, 0% failed, 95% within 22 ms, memory 18%\nAlarm for 400 ms: Lab: 2 people wait much longer than usual for their result, the longest for 4.6 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n6.3 s ago, s.haas: badges: release 3.2 \"Less logging\"\n6.3 s ago, address import: address book: 14 entries read, 1 changed\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "People wait longer for lab results, but no program is stopped or crashed.",
+   "suspect": "Messages queue is slow or blocked.",
+   "sure": 50,
+   "why": "Lab sends results to messages, which stores them in records. If messages is slow, results are delayed.",
+   "call": {
+    "tool": "check_queue",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: none\nSet aside for a person: none",
+   "number": 3,
+   "at": 2645,
+   "thinking": 1445
+  },
+  {
+   "learned": "Lab results are delayed, but the queue has no held messages and no crashes.",
+   "suspect": "Lab program is slow or blocked before sending results.",
+   "sure": 50,
+   "why": "The queue is clear, so the delay is inside the Lab program.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab, last 30 s, 20 lines\ninfo 20x, last one 616 ms ago: Sample of visit 48029 tested, result sent",
+   "number": 4,
+   "at": 4782,
+   "thinking": 1737
+  },
+  {
+   "learned": "Lab sends results quickly but people wait long for them.",
+   "suspect": "Messages program holds back results.",
+   "sure": 50,
+   "why": "Results must go through messages queue before patients see them.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "messages, last 30 s, 13 lines\ninfo 13x, last one 17 s ago: Result L-48019 stored",
+   "number": 5,
+   "at": 10971,
+   "thinking": 5789
+  },
+  {
+   "learned": "Lab sends results, messages stores them, but 2 people wait 4.6 s for results.",
+   "suspect": "Messages program holds back results after storing them.",
+   "sure": 50,
+   "why": "Queue shows no holds, but logs show stored results not yet delivered to patients.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "messages: running for 8 min, release 1.7 (before: 1.6), runs at 10.0.4.21\nClock 08:00:55, time server 08:00:55\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 7 in the last 10 s, 0 failed\nSenders in the last 10 s: monitor-4 2, monitor-3 2, monitor-2 2, monitor-1 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, value-check=on, database-password=version 5, address=10.0.9.21",
+   "number": 6,
+   "at": 20470,
+   "thinking": 9099
+  },
+  {
+   "learned": "Messages program runs at 10.0.9.21 but receives requests from monitors at 10.0.4.21.",
+   "suspect": "Messages: address setting differs from where it runs.",
+   "sure": 80,
+   "why": "Prescriptions or results never arrive when the program's address setting does not match where it runs.",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "messages",
+     "setting": "address",
+     "value": "10.0.4.21"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "address of messages is 10.0.4.21 now, before it was 10.0.9.21.\nThe check from outside finds less than before, but still:\n- Lab: 22 people wait for a result that is not on its way to them.",
+   "number": 7,
+   "at": 32338,
+   "thinking": 2068
+  },
+  {
+   "learned": "Messages address fixed but lab still waits for results.",
+   "suspect": "Lab program not sending results to messages.",
+   "sure": 50,
+   "why": "Lab sends results but messages does not receive them.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab: running for 5 h, release 5.1 (before: 5.0), runs at 10.0.4.13\nClock 08:01:09, time server 08:01:09\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 0 requests, 0 wait. 24 in the last 10 s, 0 failed\nSenders in the last 10 s: screen 17, chair-2 3, chair-1 3, chair-3 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, certificate-check=on, database-password=version 3, address=10.0.4.13",
+   "number": 8,
+   "at": 34241,
+   "thinking": 1503
+  },
+  {
+   "learned": "Lab sends 24 requests per 10s but messages receives only 7, so lab is not getting replies.",
+   "suspect": "Lab program not sending results to messages.",
+   "sure": 50,
+   "why": "Lab sends many requests but messages receives few, so lab is not getting replies.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "number": 9,
+   "at": 36581,
+   "thinking": 1940
+  },
+  {
+   "learned": "Lab program not sending results to messages.",
+   "suspect": "Lab program not sending results to messages.",
+   "sure": 50,
+   "why": "Lab program not sending results to messages.",
+   "call": {
+    "tool": "test_connection",
+    "args": {
+     "from": "lab",
+     "to": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab asked messages. \"messages\", release 1.7, at 10.0.4.21 answered after 41 ms. The badge was accepted. This connection needs no certificate.",
+   "number": 10,
+   "at": 39826,
+   "thinking": 3195
+  },
+  {
+   "learned": "Lab sends results to messages, but messages holds 22 results waiting for lab.",
+   "suspect": "Lab program not sending results to messages.",
+   "sure": 50,
+   "why": "Messages holds 22 results that lab sent, but lab is not sending them now.",
+   "call": {
+    "tool": "send_again",
+    "args": {
+     "what": "results"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab has sent 23 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
+   "number": 11,
+   "at": 42538,
+   "thinking": 2012
+  },
+  {
+   "learned": "All results are now delivered after fixing the address and resending.",
+   "suspect": "Messages program address setting was wrong.",
+   "sure": 90,
+   "why": "The address mismatch prevented lab from sending results, now fixed.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The messages program had the wrong address setting, so lab could not send results.",
+     "prevention": "Set the address to where the program runs and verify it before deployment."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 12,
+   "at": 44882,
+   "thinking": 2344
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 45,
+  "affected": 22,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 116.3,
+  "cause": "The messages program had the wrong address setting, so lab could not send results.",
+  "prevention": "Set the address to where the program runs and verify it before deployment.",
+  "repairs": [
+   "Set address of the message queue to \"10.0.4.21\"",
+   "Sent the missing results once more"
+  ],
+  "steps": 12,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

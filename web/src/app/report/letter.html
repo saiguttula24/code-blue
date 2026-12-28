@@ -1,0 +1,80 @@
+<app-timeline
+  [moments]="visit.moments()"
+  [beats]="beats"
+  [isRepaired]="isRepaired()"
+  [ending]="lastWords()"
+  [now]="now()"
+/>
+
+<div class="causes">
+  <section>
+    <h3>What you had really broken</h3>
+    @for (truth of truths(); track truth.cause) {
+      <p>{{ truth.cause }}</p>
+    }
+  </section>
+  @if (ending().report; as report) {
+    <section class="engineer">
+      <h3>{{ report.cause ? 'What the engineer found' : 'How far the engineer came' }}</h3>
+      <p>{{ finding() }}</p>
+    </section>
+  }
+</div>
+
+@if (ending().report; as report) {
+  <dl>
+    @if (ending().problems.length > 0) {
+      <div>
+        <dt>Still wrong</dt>
+        @for (problem of ending().problems; track problem) {
+          <dd>{{ problem }}</dd>
+        }
+      </div>
+    }
+    @if (!isRepaired()) {
+      <div>
+        <dt>What would have helped</dt>
+        @for (truth of truths(); track truth.repair) {
+          <dd>{{ truth.repair }}</dd>
+        }
+      </div>
+    }
+    @if (report.repairs.length > 0) {
+      <div>
+        <dt>What it changed</dt>
+        @for (repair of report.repairs; track repair) {
+          <dd>{{ repair }}.</dd>
+        }
+      </div>
+    }
+    <div>
+      <dt>What you decided</dt>
+      <dd>{{ sayDecisions(entries()) }} {{ sayRefused(report) }}</dd>
+    </div>
+    @if (report.prevention) {
+      <div>
+        <dt>How to prevent it</dt>
+        <dd>{{ report.prevention }}</dd>
+      </div>
+    }
+    @if (message(); as message) {
+      <div>
+        <dt>Your message at the kiosk</dt>
+        <dd>“{{ message.text }}” {{ message.fate }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Who had to wait</dt>
+      <dd>{{ sayWaiting(report) }}</dd>
+    </div>
+    <div>
+      <dt>What the AI cost</dt>
+      <dd>{{ cost() }}</dd>
+    </div>
+  </dl>
+  <p class="source">{{ source() }}</p>
+  <details>
+    <summary>Read the whole case file</summary>
+    <app-steps [entries]="entries()" />
+  </details>
+}

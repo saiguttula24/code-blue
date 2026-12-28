@@ -1,0 +1,30 @@
+:host {
+  position: relative;
+  display: block;
+  flex: none;
+  min-height: calc(var(--sq) * 3);
+  padding: calc(var(--sq) * 0.5) var(--sq) 0 calc(var(--thread) + var(--sq));
+}
+svg {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thread) - var(--sq));
+  width: calc(var(--sq) * 2);
+  height: 100%;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+}
+.clock {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+/* A long line is cut off here. The whole one stands in what the AI has read. */
+app-printed {
+  display: -webkit-box;
+  margin-block: 0.15em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}

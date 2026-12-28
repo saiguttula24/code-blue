@@ -1,0 +1,312 @@
+@import '@fontsource-variable/signika/wght.css';
+
+/*
+  The page is the paper of a heart monitor. Its unit is the millimeter of that paper: five of them are
+  a large square, and everything stands on the grid. In an emergency the light on the paper turns blue.
+*/
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fffdfd;
+}
+@property --fine {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fcf1f1;
+}
+@property --bold {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5d9db;
+}
+/* The distance of texts from the side of the page. The pulse line reads it in pixels. */
+@property --edge {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 20px;
+}
+
+:root {
+  --mm: 5px;
+  --sq: calc(var(--mm) * 5);
+
+  --ink: #241b1f;
+  --soft: #6a5a60;
+  /* What the visitor does to the hospital */
+  --red: #cf2340;
+  /* The emergency and the engineer, and nothing else */
+  --blue: #0b4bd3;
+
+  --edge: calc(var(--mm) * 4);
+  --stroke: 2px;
+  --press: 2.75rem;
+
+  --text: 1.0625rem;
+  --small: 1rem;
+  --m: 1.25rem;
+  --l: 1.75rem;
+  --xl: 2.25rem;
+  --giant: clamp(3rem, 14.5vw, 6.5rem);
+
+  color-scheme: light;
+}
+/* Ten large squares are 100 percent in the case file, and with this paper they fit on a small phone. */
+@media (max-width: 374px) {
+  :root {
+    --mm: 4px;
+  }
+}
+/*
+  A phone that is held sideways. It gets the two columns of a wide screen, so the query for them is
+  the same everywhere: (min-width: 960px), (min-width: 560px) and (max-height: 500px)
+*/
+@media (min-width: 560px) and (max-width: 959px) and (max-height: 500px) {
+  :root {
+    --mm: 4px;
+    --text: 1rem;
+    --l: 1.375rem;
+    --xl: 1.5rem;
+    --giant: 2.4rem;
+  }
+}
+@media (min-width: 960px) {
+  :root {
+    --edge: calc(var(--sq) * 2);
+    --text: 1.125rem;
+    --m: 1.375rem;
+    --l: 2rem;
+    --xl: 2.5rem;
+    --giant: 4.75rem;
+  }
+}
+/* Many laptops have only 600 pixels for a page, and the hospital, the words and the pulse have to fit into them. A tablet is as narrow. */
+@media (min-width: 960px) and (max-height: 640px), (min-width: 960px) and (max-width: 1099px) {
+  :root {
+    --mm: 4px;
+    --text: 1.0625rem;
+    --m: 1.25rem;
+    --l: 1.75rem;
+    --xl: 2.25rem;
+    --giant: 4rem;
+  }
+}
+@media (min-width: 1280px) and (min-height: 760px) {
+  :root {
+    --mm: 6px;
+    --stroke: 2.5px;
+    --text: 1.1875rem;
+    --l: 2.125rem;
+    --xl: 3rem;
+    --giant: 5.625rem;
+  }
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+  :root {
+    --mm: 8px;
+    --stroke: 3px;
+    --text: 1.375rem;
+    --small: 1.125rem;
+    --m: 1.625rem;
+    --l: 2.75rem;
+    --xl: 4rem;
+    --giant: 7.75rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  overflow-x: clip;
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  transition:
+    --paper 0.9s,
+    --fine 0.9s,
+    --bold 0.9s;
+}
+html.emergency {
+  --paper: #f7f9ff;
+  --fine: #ebf0fd;
+  --bold: #cfdaf6;
+  transition-duration: 0.25s;
+}
+body {
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  font:
+    400 var(--text) / 1.45 'Signika Variable',
+    'Signika Fallback',
+    sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+/* The page, and whatever lies on it and hides what is below */
+body,
+.paper {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bold) 1px, transparent 1px),
+    linear-gradient(var(--fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fine) 1px, transparent 1px);
+  background-size:
+    var(--sq) var(--sq),
+    var(--sq) var(--sq),
+    var(--mm) var(--mm),
+    var(--mm) var(--mm);
+}
+/* Arial with the measures of Signika, so that no line moves when the real one arrives */
+@font-face {
+  font-family: 'Signika Fallback';
+  font-weight: 300 599;
+  src: local('Arial');
+  size-adjust: 95.2%;
+  ascent-override: 98.7%;
+  descent-override: 30.5%;
+}
+@font-face {
+  font-family: 'Signika Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial');
+  size-adjust: 90.2%;
+  ascent-override: 104.2%;
+  descent-override: 32.1%;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  letter-spacing: -0.015em;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: 0.16em;
+  }
+}
+button,
+input {
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- what many parts share */
+
+/* For people who do not see the page */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A link that stands alone is as easy to hit as a button, and takes no more room than its words. */
+.alone {
+  position: relative;
+}
+.alone::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -0.35rem;
+  left: -0.35rem;
+  height: var(--press);
+  translate: 0 -50%;
+}
+
+/* A button that reads like a link */
+.quiet {
+  min-height: var(--press);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline 0.07em;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .quiet:hover {
+    text-decoration-thickness: 0.16em;
+  }
+}
+
+/* The big button of the visitor */
+.break {
+  min-height: calc(var(--sq) * 2.4);
+  padding: 0.5em 1.1em;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-size: calc(var(--text) * 1.35);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.break:disabled {
+  cursor: progress;
+}
+@media (hover: hover) {
+  .break:hover:enabled {
+    background: var(--ink);
+  }
+}
+
+/* From one scene to the next: the hospital moves to its new place, everything else changes around it. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}

@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+/* On a phone the list is longer than the screen, and it can be closed from everywhere. */
+.head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sq);
+  margin-inline: calc(var(--edge) * -1);
+  padding-inline: var(--edge);
+}
+h3 {
+  scroll-margin-top: calc(var(--press) + var(--sq) * 0.6);
+}
+@media (min-width: 960px), (min-width: 560px) and (max-height: 500px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .head {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  h3 {
+    scroll-margin-top: var(--sq);
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* The frame of the focus needs some room at the sides. */
+    margin-inline: calc(var(--mm) * -1.5);
+    padding: 0 calc(var(--mm) * 1.5) calc(var(--sq) * 2);
+    mask: linear-gradient(#000 calc(100% - var(--sq) * 2), transparent);
+  }
+}
+h2 {
+  font-size: var(--l);
+}
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--press);
+  height: var(--press);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.close svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+@media (hover: hover) {
+  .close:hover svg {
+    stroke-width: 2.4;
+  }
+}
+.two {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: var(--press);
+  cursor: pointer;
+}
+.two input {
+  appearance: none;
+  flex: none;
+  width: calc(var(--sq) * 0.9);
+  height: calc(var(--sq) * 0.9);
+  margin: 0;
+  border: var(--stroke) solid var(--ink);
+  cursor: pointer;
+}
+.two input:checked {
+  background: linear-gradient(var(--red), var(--red)) center / 62% 62% no-repeat;
+}
+app-kiosk {
+  margin-bottom: calc(var(--sq) * 0.4);
+}
+
+/* One line for every place. They start together, and each one leaves the others where its place is. */
+.board {
+  --thick: calc(var(--mm) * 1.4);
+  --step: calc(var(--mm) * 2.4);
+  display: grid;
+  grid-template-columns: calc(var(--lines) * var(--step) + var(--mm)) minmax(0, 1fr);
+  column-gap: calc(var(--mm) * 1.6);
+  padding-top: calc(var(--sq) * 0.4);
+}
+.line {
+  grid-area: 1 / 1 / calc(var(--index) * 2 + 2) / 2;
+  margin-top: calc(var(--sq) * -0.4);
+  margin-left: calc((var(--lines) - var(--index) - 1) * var(--step));
+  margin-bottom: calc(var(--m) * 0.55 - var(--thick) / 2);
+  border: solid var(--color);
+  border-width: 0 0 var(--thick) var(--thick);
+}
+h3 {
+  grid-area: calc(var(--index) * 2 + 1) / 2;
+  font-size: var(--m);
+  line-height: 1.1;
+}
+ul {
+  grid-area: calc(var(--index) * 2 + 2) / 2;
+  padding-block: calc(var(--mm) * 1) calc(var(--sq) * 0.9);
+}
+li button {
+  display: block;
+  width: calc(100% + var(--mm) * 2);
+  margin-inline: calc(var(--mm) * -1);
+  padding: calc(var(--mm) * 1) var(--mm);
+  border: 0;
+  background: none;
+  line-height: 1.36;
+  text-align: left;
+}
+li strong {
+  display: block;
+  font-weight: 600;
+  text-decoration: underline 0.07em;
+  text-underline-offset: 0.2em;
+}
+li button[aria-pressed='true'] {
+  background: var(--red);
+  color: #fff;
+}
+@media (hover: hover) {
+  li button:hover:enabled {
+    background: var(--red);
+    color: #fff;
+  }
+}
+li button:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+li button:disabled strong {
+  text-decoration: none;
+}
+.hint {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5em 0.8em;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}

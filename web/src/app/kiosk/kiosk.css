@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+summary {
+  min-height: var(--press);
+  align-content: center;
+  font-weight: 500;
+  text-decoration: underline 0.07em;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+input {
+  display: block;
+  width: 100%;
+  min-height: var(--press);
+  margin-top: 0.3em;
+  padding: 0 0.7em;
+  border: var(--stroke) solid var(--ink);
+  background: #fff;
+}
+input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+p {
+  margin-top: 0.4em;
+  font-size: var(--small);
+  line-height: 1.36;
+}

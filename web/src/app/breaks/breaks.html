@@ -1,0 +1,49 @@
+<div class="head paper">
+  <h2 tabindex="-1">What should break?</h2>
+  <button type="button" class="close" aria-label="Close the list" (click)="closed.emit()">
+    <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1 9 9M9 1 1 9" /></svg>
+  </button>
+</div>
+<label class="two">
+  <input type="checkbox" [checked]="wantsTwo()" (change)="switchTwo()" />
+  Two at once, for the brave
+</label>
+<div class="scroll">
+  @if (isLive()) {
+    <app-kiosk />
+  }
+  <div class="board" [style.--lines]="lines().length">
+    @for (line of lines(); track line.place; let index = $index) {
+      <i class="line" [style.--index]="index" [style.--color]="line.color"></i>
+      <h3 [id]="'breaks-' + line.place" [style.--index]="index">{{ line.name }}</h3>
+      <ul [style.--index]="index">
+        @for (fault of line.faults; track fault.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="wantsTwo() ? first() === fault.id : null"
+              [disabled]="!canChoose(fault.id)"
+              (click)="choose(fault.id)"
+              (pointerenter)="pointed.emit(line.place)"
+              (focus)="pointed.emit(line.place)"
+              (pointerleave)="pointed.emit(undefined)"
+              (blur)="pointed.emit(undefined)"
+            >
+              <strong>{{ fault.title }}</strong>
+              <span>{{ fault.about }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  @if (lines().length === 0) {
+    <p role="status">The hospital opens. The list comes in a moment.</p>
+  }
+</div>
+@if (wantsTwo()) {
+  <p class="hint" role="status">
+    {{ first() ? 'Now choose the second one.' : 'Choose the first one.' }}
+    {{ isLive() ? '' : 'What is grey has no saved run.' }}
+  </p>
+}

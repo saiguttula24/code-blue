@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+.quiet {
+  font-size: var(--small);
+}
+.sheet {
+  display: grid;
+  gap: 0.25em;
+  padding: calc(var(--mm) * 2) calc(var(--mm) * 3);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.note {
+  margin-top: calc(var(--mm) * 1.5);
+  font-size: var(--small);
+}

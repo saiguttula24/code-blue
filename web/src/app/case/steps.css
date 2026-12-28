@@ -1,0 +1,42 @@
+.part {
+  position: relative;
+  padding: 0 var(--sq) 0 calc(var(--thread) + var(--sq));
+}
+/* The thread is as long as the texts next to it. */
+.part::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--thread) - var(--stroke) / 2);
+  top: 0;
+  bottom: 0;
+  width: var(--stroke);
+  background: var(--blue);
+}
+app-certainty {
+  margin-left: calc(var(--thread) + var(--sq));
+}
+.part:first-child {
+  padding-top: calc(var(--sq) * 0.8);
+}
+/* The case file fades out at its upper edge, and the first words stand below that. */
+li:first-child .part:first-child {
+  padding-top: calc(var(--sq) * 1.5);
+}
+.part p + p {
+  margin-top: 0.3em;
+}
+.suspect {
+  color: var(--blue);
+  font-weight: 500;
+}
+.does strong {
+  font-weight: 700;
+}
+.refused strong,
+.declined strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.09em;
+}
+.verdict {
+  font-weight: 600;
+}

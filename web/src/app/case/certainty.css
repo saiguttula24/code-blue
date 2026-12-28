@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  position: relative;
+  height: calc(var(--sq) * 1.2);
+}
+/* The thread of the case file is the zero line of this scale. */
+svg {
+  position: absolute;
+  top: 0;
+  left: calc(var(--sq) * -1);
+  width: calc(var(--sq) * 10);
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+}
+.number {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--sq) * (var(--at) - 1) + var(--mm) * 1.5);
+  translate: 0 -50%;
+  color: var(--blue);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}

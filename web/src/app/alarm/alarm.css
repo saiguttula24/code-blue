@@ -1,0 +1,44 @@
+:host {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(var(--sq) * 0.6) var(--sq) calc(var(--sq) * 0.8) var(--edge);
+  background: var(--blue);
+  color: #fff;
+  animation: ring 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes ring {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+h2 {
+  font-size: min(calc(var(--giant) * 1.36), 15svh);
+  letter-spacing: -0.022em;
+  line-height: 0.84;
+}
+.felt {
+  margin-top: 0.8em;
+  font-size: calc(var(--text) * 1.4);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.felt + .felt {
+  margin-top: 0.4em;
+}
+p:last-child {
+  margin-top: 0.8em;
+  text-wrap: balance;
+}
+@media (min-width: 960px) {
+  :host {
+    padding-bottom: calc(var(--sq) * 1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

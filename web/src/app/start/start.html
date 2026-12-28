@@ -1,0 +1,21 @@
+<div class="intro">
+  <h1>Break this hospital.</h1>
+  <p class="lead">
+    A small hospital runs in your browser. Break its software, and an AI engineer finds the cause,
+    asks you before risky steps, and gets it running again.
+  </p>
+</div>
+<div class="act">
+  <p class="note">This is a demo with made-up patients. {{ soFar() }}</p>
+  @if (cannotRun()) {
+    <p class="problem" role="alert">
+      The hospital did not open. Please reload the page. If that does not help, it needs a current
+      version of Chrome, Firefox, Safari or Edge.
+    </p>
+  } @else {
+    <button type="button" class="break" [disabled]="visit.isOpening()" (click)="visit.surprise()">
+      {{ visit.isOpening() ? 'The hospital opens' : 'Break something' }}
+    </button>
+    <button type="button" class="quiet" (click)="choose.emit()">Choose what breaks</button>
+  }
+</div>

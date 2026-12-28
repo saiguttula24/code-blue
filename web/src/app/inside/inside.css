@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  padding: calc(var(--sq) * 2) var(--edge);
+}
+h2 {
+  max-width: 14em;
+  font-size: var(--xl);
+  line-height: 1.04;
+}
+.lead {
+  max-width: 38em;
+  margin-top: calc(var(--sq) * 0.6);
+}
+.programs {
+  display: grid;
+  gap: calc(var(--sq) * 0.5);
+  margin-top: calc(var(--sq) * 1.2);
+}
+.programs > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.programs button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1em;
+  width: 100%;
+  min-height: var(--press);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  line-height: 1.3;
+}
+.name {
+  font-size: var(--m);
+  font-weight: 600;
+  text-decoration: underline 0.07em;
+  text-underline-offset: 0.2em;
+}
+.about {
+  grid-row: 2;
+}
+.state {
+  font-variant-numeric: tabular-nums;
+}
+.trouble .state {
+  color: var(--blue);
+  font-weight: 600;
+}
+app-lead {
+  height: calc(var(--sq) * 2.4);
+  margin-inline: calc(var(--edge) * -1);
+}
+.details {
+  display: grid;
+  gap: var(--sq);
+  min-height: 16rem;
+  padding: calc(var(--sq) * 0.4) 0 calc(var(--sq) * 1.2);
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25em 1.2em;
+  align-content: start;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.log {
+  height: 16rem;
+  overflow: hidden auto;
+  font-size: var(--small);
+  line-height: 1.45;
+}
+.log li {
+  overflow-wrap: anywhere;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.5em;
+}
+.log .warning,
+.log .error {
+  font-weight: 600;
+}
+.log .error {
+  color: var(--blue);
+}
+.topics {
+  display: grid;
+  gap: calc(var(--sq) * 1.2) calc(var(--sq) * 2);
+  margin-top: calc(var(--sq) * 1.6);
+}
+app-comparison {
+  max-width: 60rem;
+  margin-top: calc(var(--sq) * 1.6);
+}
+h3 {
+  font-size: var(--m);
+}
+.topics p {
+  margin-top: 0.3em;
+}
+@media (min-width: 960px) {
+  .programs > li {
+    grid-template-columns: minmax(0, 15fr) minmax(0, 33fr);
+    column-gap: var(--sq);
+    align-items: center;
+  }
+  app-lead {
+    margin-left: 0;
+  }
+  .details {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 15fr) minmax(0, 33fr);
+  }
+  .topics {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,136 @@
+<h2>Look inside the hospital. It runs in your browser.</h2>
+<p class="lead">
+  Seven programs keep the hospital going. A line beats as fast as its program gets requests, and it
+  gets weak when they fail. Open one to see its numbers, its settings and what it writes into its
+  log right now.
+</p>
+
+<ul class="programs">
+  @for (program of programs(); track program.name) {
+    @let view = views().get(program.name);
+    <li [class.trouble]="view && (view.state !== 'running' || view.errors > 0.05)">
+      <button
+        type="button"
+        [attr.aria-expanded]="open() === program.name"
+        (click)="toggle(program.name)"
+      >
+        <span class="name">{{ program.title }}</span>
+        <span class="about">{{ program.about }}</span>
+        <span class="state">{{ view ? sayState(view) : '' }}</span>
+      </button>
+      <app-lead [beats]="program.heart.beats" />
+      @if (open() === program.name) {
+        <div class="details">
+          @if (details(); as details) {
+            <dl>
+              <dt>State</dt>
+              <dd>{{ details.state }}, release {{ details.release }}</dd>
+              <dt>Requests</dt>
+              <dd>
+                {{ details.requests.toFixed(1) }} a second, {{ (details.errors * 100).toFixed(0) }}%
+                failed
+              </dd>
+              <dt>Speed</dt>
+              <dd>95 of 100 answered within {{ details.duration.toFixed(0) }}&nbsp;ms</dd>
+              @for (setting of details.settings; track setting.name) {
+                <dt>{{ setting.name }}</dt>
+                <dd>{{ setting.value }}</dd>
+              }
+            </dl>
+            <ol class="log" tabindex="0" aria-label="The last lines of its log, the newest first">
+              @for (line of newestFirst(details.log); track $index) {
+                <li [class]="line.level">
+                  <span class="time">{{ sayTime(line) }}</span>
+                  {{ line.level === 'info' ? '' : line.level + ': ' }}{{ line.text }}
+                </li>
+              } @empty {
+                <li>Nothing yet. It writes something down when it matters.</li>
+              }
+            </ol>
+          }
+        </div>
+      }
+    </li>
+  }
+</ul>
+
+<div class="topics">
+  <section>
+    <h3>Nothing is scripted</h3>
+    <p>
+      A break changes one thing: a setting, an index, a password, a clock. The errors, the slow
+      answers and the full waiting room follow by themselves. The database is real SQLite with
+      48,000 made-up patients, and a search without an index is slow because it really reads all of
+      them.
+    </p>
+  </section>
+  <section>
+    <h3>How the engineer thinks</h3>
+    <p>
+      Every step is one short question to a small open model: this is the case so far, what do you
+      do next? It has {{ looks }} ways to look and {{ repairs }} ways to repair. Code checks the
+      answer before anything happens.
+    </p>
+    <p>
+      It works with a short runbook, as many engineers on call do. The runbook covers every kind of
+      breakdown in the menu. What the engineer has to find out is which one it is.
+    </p>
+    <app-reading
+      label="Read everything that the AI is told"
+      [text]="instructions()"
+      (opened)="loadInstructions()"
+    />
+  </section>
+  <section>
+    <h3>What it gets to see</h3>
+    <p>
+      What an engineer on call sees: alarms, logs, settings, the last changes, the database and the
+      queue. It never hears what you broke. Names of patients are replaced before it reads anything.
+      Open “What the AI read” at any step to check that.
+    </p>
+  </section>
+  <section>
+    <h3>What it may do</h3>
+    <p>
+      The AI only proposes, and code decides. Looking is free, and so are small repairs, like
+      starting a program that has stopped. Risky steps wait for you, for example an older release,
+      another setting, a blocked device or a restart of the database.
+    </p>
+    <p>
+      The rest is forbidden, whatever the AI writes and whatever you say: deleting the audit log,
+      switching off a check that protects patients, or changing a setting that the gate cannot
+      explain to you. The gate is <a href="https://github.com/saiguttula24/two-keys">Two Keys</a>,
+      an open package that works for other agents too.
+    </p>
+  </section>
+  <section>
+    <h3>What it cannot do</h3>
+    <p>
+      It can be wrong. Sometimes it repairs the wrong thing, runs out of steps or calls a person,
+      and the page says so. It knows this small hospital and not a real one.
+    </p>
+    <p>
+      The free AI has a daily limit.
+      @if (left(); as left) {
+        You have {{ left }} live {{ left === 1 ? 'run' : 'runs' }} left today. After that you see
+        saved runs.
+      } @else {
+        Right now it has no live run for you, so you see saved runs.
+      }
+    </p>
+  </section>
+  <section>
+    <h3>Read the code</h3>
+    <p>
+      Everything is open, in TypeScript and without a framework for agents:
+      <a [href]="code + 'api/src/hospital'">the hospital</a>,
+      <a [href]="code + 'api/src/agent'">the engineer</a>,
+      <a [href]="code + 'api/src/agent/gate.ts'">the rules of the gate</a>,
+      <a [href]="code + 'api/evals'">the measuring</a> and
+      <a [href]="code + 'web/public/runs'">every measured run</a>.
+    </p>
+  </section>
+</div>
+@if (comparisons(); as comparisons) {
+  <app-comparison [comparisons]="comparisons" />
+}

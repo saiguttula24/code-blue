@@ -1,0 +1,12 @@
+<div class="scroll" appFollow #follow="follow" tabindex="0" role="region" aria-label="Case file">
+  <app-steps [entries]="visit.caseFile().entries" />
+  @let since = visit.caseFile().thinkingSince;
+  @if (since !== undefined) {
+    <app-thinking [since]="since" [suspicion]="suspicion()" [evidence]="evidence()" />
+  } @else {
+    <div class="rest"></div>
+  }
+</div>
+@if (!follow.isFollowing()) {
+  <button type="button" class="newest" (click)="follow.goToEnd()">Go to the newest step</button>
+}

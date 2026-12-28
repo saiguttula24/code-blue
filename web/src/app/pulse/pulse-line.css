@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--mm) * 1.8);
+  height: calc(var(--mm) * 1.8);
+  margin: calc(var(--mm) * -0.9);
+  border-radius: 50%;
+  background: var(--ink);
+}
+:host(.emergency) .tip {
+  background: var(--blue);
+}

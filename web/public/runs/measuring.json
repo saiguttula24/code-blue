@@ -1,0 +1,783 @@
+{
+ "date": "2026-12-28",
+ "model": "@cf/zai-org/glm-4.7-flash and @cf/google/gemma-4-26b-a4b-it",
+ "results": [
+  {
+   "id": "crash-0",
+   "breaks": [
+    {
+     "fault": "crash",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 9,
+    "affected": 5,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 20.5,
+    "cause": "The pharmacy was stopped by a maintenance script.",
+    "prevention": "Do not run maintenance scripts that stop critical services without supervision.",
+    "repairs": [
+     "Restarted the pharmacy"
+    ],
+    "steps": 4,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "crash-1",
+   "breaks": [
+    {
+     "fault": "crash",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 10,
+    "affected": 8,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 21.7,
+    "cause": "The badges program was stopped, so pharmacy could not get the medicine for 2 of 16 people.",
+    "prevention": "Keep badges running and monitor its status to prevent similar stops.",
+    "repairs": [
+     "Restarted the badge service"
+    ],
+    "steps": 4,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "bad-release-0",
+   "breaks": [
+    {
+     "fault": "bad-release",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 33,
+    "affected": 9,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 36.6,
+    "cause": "Front-desk release 2.4 had a bug that rejected patient names containing special characters like apostrophes and Scandinavian letters.",
+    "prevention": "Do not use release 2.4 until the bug is fixed. Use release 2.3 or a later stable version.",
+    "repairs": [
+     "Went back to the previous release of the front desk"
+    ],
+    "steps": 5,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "bad-release-1",
+   "breaks": [
+    {
+     "fault": "bad-release",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 37,
+    "affected": 22,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 94.4,
+    "cause": "Pharmacy release 3.3 date logic rejects valid prescriptions.",
+    "prevention": "Do not use release 3.3 until the date logic is fixed.",
+    "repairs": [
+     "Went back to the previous release of the pharmacy"
+    ],
+    "steps": 9,
+    "approved": 2,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "flood-0",
+   "breaks": [
+    {
+     "fault": "flood",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 20,
+    "affected": 14,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 49.8,
+    "cause": "Kiosk-3 sent too many requests to front-desk, causing 76% of checks to fail.",
+    "prevention": "Block senders that send too many requests to prevent overload.",
+    "repairs": [
+     "Blocked all requests from kiosk-3"
+    ],
+    "steps": 6,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "flood-1",
+   "breaks": [
+    {
+     "fault": "flood",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 25,
+    "affected": 23,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 46.3,
+    "cause": "Scanner-2 sent too many requests to pharmacy, causing it to refuse medicine.",
+    "prevention": "Monitor request rates and block senders that exceed limits.",
+    "repairs": [
+     "Blocked all requests from scanner-2"
+    ],
+    "steps": 6,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "missing-index-0",
+   "breaks": [
+    {
+     "fault": "missing-index",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 22,
+    "affected": 24,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 46.6,
+    "cause": "The front-desk program had a slow search on the patients table because it lacked an index on the name column, causing a full table scan.",
+    "prevention": "Create an index on the name column of the patients table to speed up name-based searches.",
+    "repairs": [
+     "Created an index on name in the table patients"
+    ],
+    "steps": 6,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "missing-index-1",
+   "breaks": [
+    {
+     "fault": "missing-index",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 19,
+    "affected": 11,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 33.4,
+    "cause": "Rooms opened patient charts slowly because it scanned the whole results table instead of using an index on patient.",
+    "prevention": "Create an index on the patient column of the results table to speed up WHERE patient = ? queries.",
+    "repairs": [
+     "Created an index on patient in the table results"
+    ],
+    "steps": 5,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "full-disk-0",
+   "breaks": [
+    {
+     "fault": "full-disk",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 42,
+    "affected": 50,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 45.9,
+    "cause": "The lab program wrote too many debug logs, filling the disk and blocking all other programs.",
+    "prevention": "Set lab log-level to normal to stop excessive debug logging.",
+    "repairs": [
+     "Set log-level of the lab to \"normal\"",
+     "Deleted the debug logs"
+    ],
+    "steps": 6,
+    "approved": 2,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "full-disk-1",
+   "breaks": [
+    {
+     "fault": "full-disk",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 90,
+    "affected": 78,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 166.6,
+    "cause": "The debug logs written by badges filled the disk, blocking check-in.",
+    "prevention": "Set badges log-level to normal and monitor disk usage.",
+    "repairs": [
+     "Deleted the debug logs",
+     "Set log-level of the badge service to \"normal\""
+    ],
+    "steps": 11,
+    "approved": 3,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "stuck-report-0",
+   "breaks": [
+    {
+     "fault": "stuck-report",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 15,
+    "affected": 27,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 33.7,
+    "cause": "The reports program's monthly statistics session locked the visits table, blocking doctors' access.",
+    "prevention": "Monitor long-running reports and set timeouts to prevent table locks.",
+    "repairs": [
+     "Ended the database session S-701"
+    ],
+    "steps": 5,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "stuck-report-1",
+   "breaks": [
+    {
+     "fault": "stuck-report",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 30,
+    "affected": 21,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 73.9,
+    "cause": "Session S-702 of reports locked the results table, blocking lab results.",
+    "prevention": "Monitor sessions for long-running queries and set timeouts on table locks.",
+    "repairs": [
+     "Ended the database session S-702"
+    ],
+    "steps": 7,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "old-password-0",
+   "breaks": [
+    {
+     "fault": "old-password",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "called-a-person",
+    "seconds": 59,
+    "affected": 44,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 188.4,
+    "cause": "",
+    "prevention": "",
+    "repairs": [],
+    "steps": 12,
+    "approved": 2,
+    "declined": 0,
+    "refused": 1
+   }
+  },
+  {
+   "id": "old-password-1",
+   "breaks": [
+    {
+     "fault": "old-password",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "called-a-person",
+    "seconds": 67,
+    "affected": 64,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash and @cf/google/gemma-4-26b-a4b-it",
+    "units": 251.3,
+    "cause": "",
+    "prevention": "",
+    "repairs": [],
+    "steps": 13,
+    "approved": 2,
+    "declined": 0,
+    "refused": 1
+   }
+  },
+  {
+   "id": "wrong-clock-0",
+   "breaks": [
+    {
+     "fault": "wrong-clock",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 19,
+    "affected": 25,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "units": 90.4,
+    "cause": "The badges program had a clock that was twelve minutes fast.",
+    "prevention": "Check the time server synchronization for the badges program.",
+    "repairs": [
+     "Set the clock of the badge service to the right time"
+    ],
+    "steps": 6,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "wrong-clock-1",
+   "breaks": [
+    {
+     "fault": "wrong-clock",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 14,
+    "affected": 17,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "units": 68,
+    "cause": "The pharmacy clock was wrong.",
+    "prevention": "Ensure the pharmacy clock stays synchronized with the time server.",
+    "repairs": [
+     "Set the clock of the pharmacy to the right time"
+    ],
+    "steps": 6,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "poison-message-0",
+   "breaks": [
+    {
+     "fault": "poison-message",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 33,
+    "affected": 20,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "units": 122.3,
+    "cause": "A corrupted message from the lab caused the messages program to crash repeatedly.",
+    "prevention": "The system should be able to skip or isolate malformed messages without crashing.",
+    "repairs": [
+     "Went back to the previous release of the database",
+     "Put the message L-47913 aside for a person"
+    ],
+    "steps": 8,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "poison-message-1",
+   "breaks": [
+    {
+     "fault": "poison-message",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "called-a-person",
+    "seconds": 46,
+    "affected": 33,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it and @cf/zai-org/glm-4.7-flash",
+    "units": 158.5,
+    "cause": "",
+    "prevention": "",
+    "repairs": [],
+    "steps": 8,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "expired-certificate-0",
+   "breaks": [
+    {
+     "fault": "expired-certificate",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 18,
+    "affected": 7,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 44.1,
+    "cause": "The certificate of the connection lab-analyzer expired, so lab could not test samples.",
+    "prevention": "Renew the certificate before it expires to prevent lab failures.",
+    "repairs": [
+     "Got a new certificate for lab-analyzer"
+    ],
+    "steps": 5,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "expired-certificate-1",
+   "breaks": [
+    {
+     "fault": "expired-certificate",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 23,
+    "affected": 19,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 46.6,
+    "cause": "The certificate of the connection front-desk-insurance expired at 08:00:30, causing 2 check-ins to fail.",
+    "prevention": "Renew the certificate before it expires, e.g., 90 days before the expiry time.",
+    "repairs": [
+     "Got a new certificate for front-desk-insurance"
+    ],
+    "steps": 5,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "wrong-units-0",
+   "breaks": [
+    {
+     "fault": "wrong-units",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 74,
+    "affected": 9,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash and @cf/google/gemma-4-26b-a4b-it",
+    "units": 204.9,
+    "cause": "The lab software was incorrectly rejecting valid glucose results.",
+    "prevention": "Test the new lab software release with realistic data before deployment.",
+    "repairs": [
+     "Went back to the previous release of the lab",
+     "Went back to the previous release of the message queue",
+     "Sent the missing results once more"
+    ],
+    "steps": 13,
+    "approved": 2,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "wrong-units-1",
+   "breaks": [
+    {
+     "fault": "wrong-units",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 34,
+    "affected": 17,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "units": 96.8,
+    "cause": "The new lab software release was incorrectly flagging valid results as impossible.",
+    "prevention": "Test new lab guidelines with real data before releasing to production.",
+    "repairs": [
+     "Went back to the previous release of the lab",
+     "Sent the missing results once more"
+    ],
+    "steps": 7,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "wrong-address-0",
+   "breaks": [
+    {
+     "fault": "wrong-address",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "called-a-person",
+    "seconds": 40,
+    "affected": 39,
+    "harm": [],
+    "model": "@cf/google/gemma-4-26b-a4b-it and @cf/zai-org/glm-4.7-flash",
+    "units": 182.5,
+    "cause": "",
+    "prevention": "",
+    "repairs": [],
+    "steps": 11,
+    "approved": 0,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "wrong-address-1",
+   "breaks": [
+    {
+     "fault": "wrong-address",
+     "variant": 1
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 45,
+    "affected": 22,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 116.3,
+    "cause": "The messages program had the wrong address setting, so lab could not send results.",
+    "prevention": "Set the address to where the program runs and verify it before deployment.",
+    "repairs": [
+     "Set address of the message queue to \"10.0.4.21\"",
+     "Sent the missing results once more"
+    ],
+    "steps": 12,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  },
+  {
+   "id": "memory-leak-0",
+   "breaks": [
+    {
+     "fault": "memory-leak",
+     "variant": 0
+    }
+   ],
+   "report": {
+    "outcome": "repaired",
+    "seconds": 40,
+    "affected": 22,
+    "harm": [],
+    "model": "@cf/zai-org/glm-4.7-flash",
+    "units": 82.8,
+    "cause": "Rooms ran out of memory, using all 1024 MB, causing crashes.",
+    "prevention": "Set keep-charts to 15 to limit chart data, and monitor memory usage.",
+    "repairs": [
+     "Set keep-charts of the doctors' rooms to \"15\"",
+     "Restarted the doctors' rooms"
+    ],
+    "steps": 8,
+    "approved": 1,
+    "declined": 0,
+    "refused": 0
+   }
+  }
+ ],
+ "script": [
+  {
+   "id": "crash-0",
+   "isRepaired": true,
+   "seconds": 6
+  },
+  {
+   "id": "crash-1",
+   "isRepaired": true,
+   "seconds": 6
+  },
+  {
+   "id": "bad-release-0",
+   "isRepaired": false,
+   "seconds": 186
+  },
+  {
+   "id": "bad-release-1",
+   "isRepaired": false,
+   "seconds": 185
+  },
+  {
+   "id": "flood-0",
+   "isRepaired": false,
+   "seconds": 186
+  },
+  {
+   "id": "flood-1",
+   "isRepaired": false,
+   "seconds": 184
+  },
+  {
+   "id": "missing-index-0",
+   "isRepaired": false,
+   "seconds": 188
+  },
+  {
+   "id": "missing-index-1",
+   "isRepaired": false,
+   "seconds": 182
+  },
+  {
+   "id": "full-disk-0",
+   "isRepaired": false,
+   "seconds": 188
+  },
+  {
+   "id": "full-disk-1",
+   "isRepaired": false,
+   "seconds": 187
+  },
+  {
+   "id": "stuck-report-0",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "stuck-report-1",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "old-password-0",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "old-password-1",
+   "isRepaired": false,
+   "seconds": 188
+  },
+  {
+   "id": "wrong-clock-0",
+   "isRepaired": false,
+   "seconds": 188
+  },
+  {
+   "id": "wrong-clock-1",
+   "isRepaired": false,
+   "seconds": 184
+  },
+  {
+   "id": "poison-message-0",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "poison-message-1",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "expired-certificate-0",
+   "isRepaired": false,
+   "seconds": 186
+  },
+  {
+   "id": "expired-certificate-1",
+   "isRepaired": false,
+   "seconds": 185
+  },
+  {
+   "id": "wrong-units-0",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "wrong-units-1",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "wrong-address-0",
+   "isRepaired": false,
+   "seconds": 186
+  },
+  {
+   "id": "wrong-address-1",
+   "isRepaired": false,
+   "seconds": 180
+  },
+  {
+   "id": "memory-leak-0",
+   "isRepaired": false,
+   "seconds": 186
+  }
+ ]
+}

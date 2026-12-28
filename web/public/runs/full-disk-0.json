@@ -1,0 +1,141 @@
+{
+ "id": "full-disk-0",
+ "breaks": [
+  {
+   "fault": "full-disk",
+   "variant": 0
+  }
+ ],
+ "seed": 108,
+ "date": "2026-12-28",
+ "alarms": [
+  "Lab: 2 people wait much longer than usual for their result, the longest for 3.0 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.5 requests/s, 4% failed, 95% within 273 ms, memory 18%\nrooms: up 21 h, 8.5 requests/s, 0% failed, 95% within 152 ms, memory 74%\nlab: up 5 h, 2.0 requests/s, 0% failed, 95% within 463 ms, memory 18%\npharmacy: up 9 days, 3.3 requests/s, 0% failed, 95% within 214 ms, memory 18%\nrecords: up 9 days, 21.9 requests/s, 2% failed, 95% within 5 ms, memory 70%\nmessages: up 8 min, 1.4 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 8.6 requests/s, 0% failed, 95% within 19 ms, memory 18%\nAlarm for 400 ms: Lab: 2 people wait much longer than usual for their result, the longest for 3.0 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n6.8 s ago, c.mwangi: pharmacy: label-language from English to both\n6.8 s ago, p.lindgren: lab: log-level from normal to debug\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Lab results are delayed, and debug logs are enabled.",
+   "suspect": "Lab: debug logs are writing too much data.",
+   "sure": 50,
+   "why": "Debug logs fill disk, slowing down the database.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 40.0 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 4.2 (written by lab), waiting-messages 0.1",
+   "number": 3,
+   "at": 9273,
+   "thinking": 8073
+  },
+  {
+   "learned": "Lab debug logs fill disk, blocking writes.",
+   "suspect": "Lab debug-logs are too large.",
+   "sure": 80,
+   "why": "Disk full from lab debug logs, causing delays.",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "lab",
+     "setting": "log-level",
+     "value": "normal"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "log-level of lab is normal now, before it was debug.\nThe check from outside still finds:\n- Check-in: 8 of 8 people cannot be checked in.\n- Doctors: 7 of 7 people cannot be treated.\n- Lab: 2 of 2 people cannot give a sample.",
+   "number": 4,
+   "at": 22413,
+   "thinking": 4840
+  },
+  {
+   "learned": "Lab debug-logs are too large, filling disk space.",
+   "suspect": "Lab debug-logs, 4.2 GB, are written by lab program.",
+   "sure": 50,
+   "why": "Disk is 40 GB full, debug-logs are 4.2 GB, lab writes them.",
+   "call": {
+    "tool": "delete_files",
+    "args": {
+     "kind": "debug-logs"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "Deleted debug-logs, 4.2 GB. Now 4.2 of 40 GB are free.\nThe check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 32104,
+   "thinking": 2891
+  },
+  {
+   "learned": "Lab debug-logs filled 4.2 GB, blocking disk space.",
+   "suspect": "Lab program wrote too many debug logs, filling disk.",
+   "sure": 80,
+   "why": "Disk was 40 GB full, debug-logs 4.2 GB. Deleting them freed space and fixed all checks.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The lab program wrote too many debug logs, filling the disk and blocking all other programs.",
+     "prevention": "Set lab log-level to normal to stop excessive debug logging."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 6,
+   "at": 42059,
+   "thinking": 9955
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 42,
+  "affected": 50,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 45.9,
+  "cause": "The lab program wrote too many debug logs, filling the disk and blocking all other programs.",
+  "prevention": "Set lab log-level to normal to stop excessive debug logging.",
+  "repairs": [
+   "Set log-level of the lab to \"normal\"",
+   "Deleted the debug logs"
+  ],
+  "steps": 6,
+  "approved": 2,
+  "declined": 0,
+  "refused": 0
+ }
+}

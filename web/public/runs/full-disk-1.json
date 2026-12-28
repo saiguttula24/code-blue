@@ -1,0 +1,225 @@
+{
+ "id": "full-disk-1",
+ "breaks": [
+  {
+   "fault": "full-disk",
+   "variant": 1
+  }
+ ],
+ "seed": 109,
+ "date": "2026-12-28",
+ "alarms": [
+  "Check-in: 2 of 11 people cannot be checked in."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.4 requests/s, 8% failed, 95% within 270 ms, memory 18%\nrooms: up 21 h, 8.4 requests/s, 0% failed, 95% within 152 ms, memory 74%\nlab: up 5 h, 1.9 requests/s, 0% failed, 95% within 498 ms, memory 18%\npharmacy: up 9 days, 3.3 requests/s, 0% failed, 95% within 223 ms, memory 18%\nrecords: up 9 days, 21.0 requests/s, 1% failed, 95% within 6 ms, memory 70%\nmessages: up 4.9 s, 1.2 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 8.0 requests/s, 0% failed, 95% within 20 ms, memory 18%\nAlarm for 400 ms: Check-in: 2 of 11 people cannot be checked in.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n5.3 s ago, t.okada: messages: release 1.8 \"Shorter names in the log\"\n5.3 s ago, p.lindgren: badges: log-level from normal to debug\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Front-desk has 8% failed checks and debug logs are on.",
+   "suspect": "Front-desk debug logs are causing failures.",
+   "sure": 50,
+   "why": "Debug logs fill disk and slow down checks.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "front-desk"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk, last 30 s, 34 lines\nerror 7x, last one 734 ms ago: Check-in of [name 1] failed: records: database or disk is full\nwarning 20 s ago: Ticket 20049 was hard to read at kiosk-2\ninfo 26x, last one 6.5 s ago: Patient 33832 checked in at desk-1, visit 48036",
+   "number": 3,
+   "at": 4038,
+   "thinking": 2838
+  },
+  {
+   "learned": "Front-desk logs show 8% failed check-ins due to records being full.",
+   "suspect": "Front-desk debug logs are causing disk full in records.",
+   "sure": 50,
+   "why": "Runbook says disk full: delete debug logs from front-desk.",
+   "call": {
+    "tool": "delete_files",
+    "args": {
+     "kind": "debug-logs"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "Deleted debug-logs, 4.2 GB. Now 4.2 of 40 GB are free.\nThe check from outside still finds:\n- Check-in: 6 of 6 people cannot be checked in.\n- Lab: 2 people wait much longer than usual for their result, the longest for 4.0 s.\n- Pharmacy: 4 of 8 people do not get their medicine.",
+   "number": 4,
+   "at": 22751,
+   "thinking": 7413
+  },
+  {
+   "learned": "Deleted debug logs freed 4.2 GB, but check-in still fails with disk-full error.",
+   "suspect": "Records database disk is still full after debug logs deleted.",
+   "sure": 50,
+   "why": "Error says records: database or disk is full, and logs were only part of the problem.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 2 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 40.0 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 4.2 (written by badges), waiting-messages 0.1",
+   "number": 5,
+   "at": 27327,
+   "thinking": 4176
+  },
+  {
+   "learned": "Disk is still full at 40.0 GB used, debug logs deleted but other files fill the space.",
+   "suspect": "Database disk is full after debug logs deleted.",
+   "sure": 50,
+   "why": "Runbook says change_setting log-level normal of the program that writes debug-logs, then delete_files debug-logs.",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "badges",
+     "setting": "log-level",
+     "value": "normal"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "log-level of badges is normal now, before it was debug.\nThe check from outside still finds:\n- Check-in: 6 of 6 people cannot be checked in.\n- Doctors: 8 of 8 people cannot be treated.\n- Lab: 2 people wait much longer than usual for their result, the longest for 22 s.\n- Pharmacy: 4 of 4 people do not get their medicine.",
+   "number": 6,
+   "at": 40726,
+   "thinking": 5099
+  },
+  {
+   "learned": "Disk is still full after deleting debug logs.",
+   "suspect": "Database disk is full.",
+   "sure": 50,
+   "why": "Disk usage unchanged after debug logs deletion.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 0 of 4 busy, 0 requests wait for one\nSlow searches: none\nLong locks: none\nIndexes: patients_by_name on patients (name), results_by_patient on results (patient)\nDisk: 40.0 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 4.2 (written by badges), waiting-messages 0.1",
+   "number": 7,
+   "at": 44043,
+   "thinking": 2917
+  },
+  {
+   "learned": "Disk is still full after deleting debug-logs.",
+   "suspect": "Debug-logs written by badges are still full.",
+   "sure": 80,
+   "why": "Runbook says change_setting log-level normal of the program that writes debug-logs, then delete_files debug-logs.",
+   "call": {
+    "tool": "delete_files",
+    "args": {
+     "kind": "debug-logs"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "Deleted debug-logs, 4.2 GB. Now 4.2 of 40 GB are free.\nThe check from outside finds nothing wrong any more.",
+   "number": 8,
+   "at": 57367,
+   "thinking": 6024
+  },
+  {
+   "learned": "",
+   "suspect": "Debug-logs written by badges are still full.",
+   "sure": 80,
+   "why": "The AI gave no answer that can be carried out, so the code looks at the next usual place.",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 3.2 requests/s, 0% failed, 95% within 308 ms, memory 18%\nrooms: up 21 h, 12.0 requests/s, 0% failed, 95% within 278 ms, memory 74%\nlab: up 5 h, 2.7 requests/s, 0% failed, 95% within 502 ms, memory 18%\npharmacy: up 9 days, 5.3 requests/s, 0% failed, 95% within 250 ms, memory 18%\nrecords: up 9 days, 40.3 requests/s, 0% failed, 95% within 8 ms, memory 70%\nmessages: up 76 s, 2.0 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 15.5 requests/s, 0% failed, 95% within 22 ms, memory 18%\nAlarm for 2.7 s: Waiting room: 8 people wait much longer than usual for a doctor, the longest for 11 s.\nAlarm for 2.7 s: Doctors: 3 people wait much longer than usual for their treatment, the longest for 12 s.\nThe check from outside finds nothing wrong any more.",
+   "number": 9,
+   "at": 71169,
+   "thinking": 13402
+  },
+  {
+   "learned": "",
+   "suspect": "Debug-logs written by badges are still full.",
+   "sure": 80,
+   "why": "The AI gave no answer that can be carried out, so the code looks at the next usual place.",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n6.0 s ago, a.kovacs: rooms: keep-charts from 15 to 10\n34 s ago, engineer: disk: debug-logs deleted\n52 s ago, engineer: badges: log-level from debug to normal\n73 s ago, engineer: disk: debug-logs deleted\n92 s ago, t.okada: messages: release 1.8 \"Shorter names in the log\"\n92 s ago, p.lindgren: badges: log-level from normal to debug\n9 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"\nThe check from outside finds nothing wrong any more.",
+   "number": 10,
+   "at": 87520,
+   "thinking": 15951
+  },
+  {
+   "learned": "Debug logs deleted, disk free, check-in works again.",
+   "suspect": "Debug logs written by badges filled the disk.",
+   "sure": 90,
+   "why": "Disk was full, now free, check-in works.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The debug logs written by badges filled the disk, blocking check-in.",
+     "prevention": "Set badges log-level to normal and monitor disk usage."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 11,
+   "at": 89882,
+   "thinking": 2362
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 90,
+  "affected": 78,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 166.6,
+  "cause": "The debug logs written by badges filled the disk, blocking check-in.",
+  "prevention": "Set badges log-level to normal and monitor disk usage.",
+  "repairs": [
+   "Deleted the debug logs",
+   "Set log-level of the badge service to \"normal\""
+  ],
+  "steps": 11,
+  "approved": 3,
+  "declined": 0,
+  "refused": 0
+ }
+}

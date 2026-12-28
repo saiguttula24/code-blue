@@ -1,0 +1,98 @@
+<app-story />
+<div class="stage" [class]="scene()">
+  <header class="top">
+    <a class="name alone" href="/">Code <span>Blue</span></a>
+    @if (visit.isEmergency()) {
+      <p class="source">
+        {{ source()?.short }}<span>{{ source()?.detail }}</span>
+      </p>
+      <button type="button" class="quiet" (click)="visit.leave()">Start over</button>
+    } @else {
+      <nav aria-label="On this page">
+        @if (runs.measuring()) {
+          <a href="#how-often" class="how-often alone">How often it works</a>
+        }
+        <a href="#inside" class="alone">How it works</a>
+        <a href="https://github.com/saiguttula24/code-blue" class="alone">Code</a>
+      </nav>
+    }
+  </header>
+
+  <main>
+    <span
+      #start
+      class="spoken"
+      tabindex="-1"
+      [attr.role]="scene() === 'calm' ? null : 'heading'"
+      [attr.aria-level]="scene() === 'calm' ? null : 1"
+      >{{ sceneName() }}</span
+    >
+    @switch (scene()) {
+      @case ('calm') {
+        <app-start (choose)="openList()" />
+      }
+      @case ('choosing') {
+        <app-breaks [place]="tapped()" (closed)="closeList()" (pointed)="pointed.set($event)" />
+      }
+      @case ('broken') {
+        <app-deed [breaks]="visit.breaks()" />
+      }
+      @case ('alarm') {
+        <app-alarm />
+      }
+      @case ('ended') {
+        @if (ending(); as ending) {
+          <app-report [ending]="ending" (choose)="openList()" />
+        }
+      }
+      @default {
+        <app-case-file />
+        @if (question(); as question) {
+          <app-question
+            [question]="question"
+            [waiting]="hospital.waiting()"
+            (answered)="visit.answer($event)"
+          />
+        }
+      }
+    }
+  </main>
+
+  <app-model [pointed]="pointed()" (placeChosen)="openList($event)" (pictured)="visit.start()" />
+  @if (isCase()) {
+    <app-vitals />
+  }
+  @if (hospital.hasBrokenDown()) {
+    @if (scene() !== 'calm') {
+      <p class="opening" role="alert">
+        The hospital does not run any more. Reload the page to open a new one.
+      </p>
+    }
+  } @else if (!hospital.snapshot()) {
+    <p class="opening" role="status">
+      48,000 made-up patients are being entered into the database.
+    </p>
+  }
+  <app-pulse-line [isEmergency]="!visit.isFine()" [isTied]="isCase()" />
+</div>
+
+@if (ending(); as ending) {
+  <app-letter id="case" [ending]="ending" />
+}
+
+@if (runs.measuring(); as measuring) {
+  <app-measured id="how-often" appAnchor [measuring]="measuring" (watched)="watch($event)" />
+}
+<app-inside id="inside" />
+
+<footer>
+  <p>
+    Code Blue is a demo with made-up patients, built by Sai Guttula, an engineer who builds AI
+    agents for healthcare.
+  </p>
+  <ul>
+    <li><a href="https://saiguttula24.github.io/" class="alone">Portfolio</a></li>
+    <li><a href="https://github.com/saiguttula24" class="alone">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/sai-guttula" class="alone">LinkedIn</a></li>
+  </ul>
+</footer>

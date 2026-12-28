@@ -1,0 +1,196 @@
+{
+ "id": "bad-release-1",
+ "breaks": [
+  {
+   "fault": "bad-release",
+   "variant": 1
+  }
+ ],
+ "seed": 103,
+ "date": "2026-12-28",
+ "alarms": [
+  "Pharmacy: 2 of 17 people do not get their medicine."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.5 requests/s, 0% failed, 95% within 281 ms, memory 18%\nrooms: up 21 h, 8.2 requests/s, 0% failed, 95% within 140 ms, memory 74%\nlab: up 5 h, 2.1 requests/s, 0% failed, 95% within 485 ms, memory 18%\npharmacy: up 3.4 s, 3.5 requests/s, 6% failed, 95% within 157 ms, memory 18%\nrecords: up 9 days, 22.5 requests/s, 0% failed, 95% within 7 ms, memory 70%\nmessages: up 8 min, 1.6 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 8.7 requests/s, 0% failed, 95% within 22 ms, memory 18%\nAlarm for 400 ms: Pharmacy: 2 of 17 people do not get their medicine.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n3.8 s ago, p.lindgren: lab: requests-at-once from 8 to 10\n3.8 s ago, m.weber: pharmacy: release 3.3 \"Dates as on the new forms\"\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Pharmacy release 3.3 changed requests-at-once from 8 to 10, and 6% of requests fail.",
+   "suspect": "Pharmacy release 3.3 changed requests-at-once from 8 to 10.",
+   "sure": 50,
+   "why": "The recent change increased the batch size, which may overload the pharmacy and cause failures.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "pharmacy"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "pharmacy, last 30 s, 61 lines\nerror 7x, last one 784 ms ago: No medicine for visit 48022: patient 36047, born 1939, would be -13 years old\nwarning 19 s ago: Box 20049 was scanned twice by scanner-1\ninfo 30x, last one 261 ms ago: Prescription for patient 3399 arrived\ninfo 22x, last one 905 ms ago: Medicine for patient 43966 handed out at counter-1\ninfo 6.9 s ago: Started",
+   "number": 3,
+   "at": 3855,
+   "thinking": 2655
+  },
+  {
+   "learned": "Pharmacy logs show 7 errors: patient 36047 would be -13 years old for visit 48022.",
+   "suspect": "Pharmacy release 3.3 changed requests-at-once from 8 to 10, causing age calculation errors.",
+   "sure": 50,
+   "why": "The error \"No medicine for visit 48022: patient 36047, born 1939, would be -13 years old\" matches the runbook rule for \"wrong password for…",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "pharmacy"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "pharmacy, last 30 s, 69 lines\nerror 12x, last one 272 ms ago: No medicine for visit 48024: patient 3885, born 1944, would be -18 years old\nwarning 21 s ago: Box 20049 was scanned twice by scanner-1\ninfo 32x, last one 487 ms ago: Prescription for patient 19237 arrived\ninfo 23x, last one 1.5 s ago: Medicine for patient 11804 handed out at counter-4\ninfo 9.4 s ago: Started",
+   "number": 4,
+   "at": 6433,
+   "thinking": 2178
+  },
+  {
+   "learned": "Pharmacy release 3.3 increased requests-at-once from 8 to 10.",
+   "suspect": "Pharmacy release 3.3 changed requests-at-once from 8 to 10.",
+   "sure": 50,
+   "why": "Release 3.3 may have altered age calculation logic.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "pharmacy"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "pharmacy: running for 12 s, release 3.3 (before: 3.2), runs at 10.0.4.14\nClock 08:00:42, time server 08:00:42\nMemory 180 of 1024 MB, 0 crashes in the last minute\nWorks on 1 request, 0 wait. 43 in the last 10 s, 19 failed\nSenders in the last 10 s: rooms 10, counter-3 7, counter-1 6, counter-2 6, scanner-2 5, scanner-1 5, counter-4 4\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, label-language=English, database-password=version 2, address=10.0.4.14",
+   "number": 5,
+   "at": 9283,
+   "thinking": 2450
+  },
+  {
+   "learned": "Pharmacy release 3.3 changed requests-at-once from 8 to 10.",
+   "suspect": "Pharmacy release 3.3 changed requests-at-once from 8 to 10.",
+   "sure": 50,
+   "why": "The log shows patients would be negative age, likely due to the new release's date handling.",
+   "call": {
+    "tool": "change_setting",
+    "args": {
+     "service": "pharmacy",
+     "setting": "requests-at-once",
+     "value": "8"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "requests-at-once of pharmacy is 8 now, before it was 8.\nIt did not help, so requests-at-once was set back to 8.\nThe check from outside still finds:\n- Pharmacy: 8 of 11 people do not get their medicine.",
+   "number": 6,
+   "at": 20737,
+   "thinking": 2854
+  },
+  {
+   "learned": "Pharmacy release 3.3 changed requests-at-once from 8 to 10, but setting it back did not fix the issue.",
+   "suspect": "Pharmacy release 3.3 \"Dates as on the new forms\" changed a date logic that rejects valid prescriptions.",
+   "sure": 50,
+   "why": "The errors show patients would be negative years, indicating a date calculation bug in the new release.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "rooms"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "rooms, last 30 s, 65 lines\nwarning 2x, last one 6.6 s ago: Chart of patient 17779 has 59 pictures\ninfo 32x, last one 343 ms ago: Chart of patient 25212 opened in room-5, visit 48057\ninfo 31x, last one 1.6 s ago: Prescription for patient 25698 sent, pharmacy says it has arrived",
+   "number": 7,
+   "at": 24850,
+   "thinking": 3713
+  },
+  {
+   "learned": "Pharmacy errors show patients would be negative years old.",
+   "suspect": "Pharmacy release 3.3 date logic rejects valid prescriptions.",
+   "sure": 50,
+   "why": "Error lines match runbook rule for results held back as not possible.",
+   "call": {
+    "tool": "roll_back",
+    "args": {
+     "service": "pharmacy"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "pharmacy runs release 3.2 now, before it was 3.3.\nThe check from outside finds nothing wrong any more.",
+   "number": 8,
+   "at": 34075,
+   "thinking": 1525
+  },
+  {
+   "learned": "Pharmacy release 3.3 wrongly rejects prescriptions because of its date logic.",
+   "suspect": "Pharmacy release 3.3 date logic rejects valid prescriptions.",
+   "sure": 80,
+   "why": "Rolling back to release 3.2 fixed the issue.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "Pharmacy release 3.3 date logic rejects valid prescriptions.",
+     "prevention": "Do not use release 3.3 until the date logic is fixed."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 9,
+   "at": 37314,
+   "thinking": 3239
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 37,
+  "affected": 22,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 94.4,
+  "cause": "Pharmacy release 3.3 date logic rejects valid prescriptions.",
+  "prevention": "Do not use release 3.3 until the date logic is fixed.",
+  "repairs": [
+   "Went back to the previous release of the pharmacy"
+  ],
+  "steps": 9,
+  "approved": 2,
+  "declined": 0,
+  "refused": 0
+ }
+}

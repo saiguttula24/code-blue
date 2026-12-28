@@ -1,0 +1,177 @@
+{
+ "id": "poison-message-0",
+ "breaks": [
+  {
+   "fault": "poison-message",
+   "variant": 0
+  }
+ ],
+ "seed": 116,
+ "date": "2026-12-28",
+ "alarms": [
+  "Lab: 2 people wait much longer than usual for their result, the longest for 3.1 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.2 requests/s, 0% failed, 95% within 286 ms, memory 18%\nrooms: up 21 h, 7.2 requests/s, 0% failed, 95% within 174 ms, memory 74%\nlab: up 5 h, 1.9 requests/s, 0% failed, 95% within 497 ms, memory 18%\npharmacy: up 9 days, 3.0 requests/s, 0% failed, 95% within 270 ms, memory 18%\nrecords: up 4.4 s, 19.5 requests/s, 0% failed, 95% within 7 ms, memory 70%\nmessages: up 8 min, 1.2 requests/s, 0% failed, 95% within 4 ms, memory 18%, 3 crashes in a minute\nbadges: up 9 days, 7.6 requests/s, 0% failed, 95% within 21 ms, memory 18%\nAlarm for 400 ms: Lab: 2 people wait much longer than usual for their result, the longest for 3.1 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n4.8 s ago, d.ortiz: records: release 9.5 \"Clearer messages\"\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "The messages program is crashing repeatedly.",
+   "suspect": "The messages program is crashing.",
+   "sure": 50,
+   "why": "The alarm and the messages program status both show issues.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "messages, last 30 s, 16 lines\nerror 4x, last one 395 ms ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 12x, last one 8.8 s ago: Result L-48017 stored",
+   "number": 3,
+   "at": 3436,
+   "thinking": 2236
+  },
+  {
+   "learned": "The messages program is crashing repeatedly.",
+   "suspect": "The records program release 9.5 is causing crashes.",
+   "sure": 80,
+   "why": "The messages program crashes, and records had a recent release.",
+   "call": {
+    "tool": "roll_back",
+    "args": {
+     "service": "records"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "records runs release 9.4 now, before it was 9.5.\nThe check from outside still finds:\n- Lab: 10 people wait much longer than usual for their result, the longest for 17 s.",
+   "number": 4,
+   "at": 14308,
+   "thinking": 1672
+  },
+  {
+   "learned": "Rolling back records did not stop the lab results from being delayed.",
+   "suspect": "The messages queue is crashing and holding back lab results.",
+   "sure": 50,
+   "why": "The messages program is crashing repeatedly and lab results are delayed.",
+   "call": {
+    "tool": "check_service",
+    "args": {
+     "service": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "messages: running for 8 min, release 1.7 (before: 1.6), runs at 10.0.4.21\nClock 08:00:51, time server 08:00:51\nMemory 180 of 1024 MB, 6 crashes in the last minute\nWorks on 0 requests, 0 wait. 14 in the last 10 s, 0 failed\nSenders in the last 10 s: lab 7, monitor-2 2, monitor-3 2, monitor-4 2, monitor-1 1\nBlocked senders: none\nSettings: requests-at-once=8, log-level=normal, badge-check=on, value-check=on, database-password=version 5, address=10.0.4.21",
+   "number": 5,
+   "at": 17448,
+   "thinking": 2740
+  },
+  {
+   "learned": "Rolling back records did not stop the messages program from crashing.",
+   "suspect": "The messages program is crashing because of a corrupted message.",
+   "sure": 80,
+   "why": "The log shows a specific message causes the program to crash.",
+   "call": {
+    "tool": "set_message_aside",
+    "args": {
+     "message": "L-47913"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Message L-47913 from lab is out of the queue and kept for a person. 32 messages wait.\nThe check from outside still finds:\n- Lab: 19 people wait much longer than usual for their result, the longest for 30 s.",
+   "number": 6,
+   "at": 26614,
+   "thinking": 3866
+  },
+  {
+   "learned": "The messages program keeps crashing even after setting the bad message aside.",
+   "suspect": "The messages program is still crashing repeatedly.",
+   "sure": 50,
+   "why": "The crashes are still happening, so I need to see the new error.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "messages"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "messages, last 30 s, 27 lines\nerror 4x, last one 8.9 s ago: Reader crashed: message L-47913 from lab cannot be read, it ends in the middle of line 4\ninfo 23x, last one 1.2 s ago: Result L-48052 stored\nThe check from outside finds nothing wrong any more.",
+   "number": 7,
+   "at": 29955,
+   "thinking": 2941
+  },
+  {
+   "learned": "The messages program is no longer crashing and people are getting results.",
+   "suspect": "A corrupted message was causing the messages program to crash.",
+   "sure": 95,
+   "why": "The error log showed a specific message caused the crash, and setting it aside fixed it.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "A corrupted message from the lab caused the messages program to crash repeatedly.",
+     "prevention": "The system should be able to skip or isolate malformed messages without crashing."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 8,
+   "at": 33336,
+   "thinking": 3381
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 33,
+  "affected": 20,
+  "harm": [],
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "units": 122.3,
+  "cause": "A corrupted message from the lab caused the messages program to crash repeatedly.",
+  "prevention": "The system should be able to skip or isolate malformed messages without crashing.",
+  "repairs": [
+   "Went back to the previous release of the database",
+   "Put the message L-47913 aside for a person"
+  ],
+  "steps": 8,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

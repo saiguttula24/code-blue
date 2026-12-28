@@ -1,0 +1,16 @@
+/* If it is too long, the rest of it stands further to the right. An empty line leaves a gap. */
+:host {
+  display: block;
+  min-height: 0.8em;
+  padding-left: 1em;
+  font-size: var(--small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-indent: -1em;
+}
+.hidden {
+  padding: 0 0.35em;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+}

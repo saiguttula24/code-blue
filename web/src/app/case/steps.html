@@ -1,0 +1,45 @@
+<ol>
+  @if (arrival(); as arrival) {
+    <li class="part">
+      <p>
+        <strong>Arrives and looks around.</strong> It reads the alarms and what was changed lately.
+        Every engineer on call begins like this.
+      </p>
+      @if (arrival.read) {
+        <app-reading [text]="arrival.read" />
+      }
+    </li>
+  }
+  @for (entry of thoughts(); track entry.number; let index = $index) {
+    <li>
+      <div class="part">
+        @if (entry.decision.learned) {
+          <p>{{ entry.decision.learned }}</p>
+        }
+        @if (isNew(index)) {
+          <p class="suspect">{{ entry.decision.suspect }}</p>
+        }
+      </div>
+      <app-certainty [sure]="entry.decision.sure" />
+      <div
+        class="part does"
+        [class.refused]="entry.step?.gate === 'refused'"
+        [class.declined]="entry.step?.gate === 'declined'"
+      >
+        <p>
+          <strong>{{ sayCall(entry.decision.call) }}.</strong>
+          {{ entry.decision.why }}
+        </p>
+        @if (sayVerdict(entry); as verdict) {
+          <p class="verdict">{{ verdict }}</p>
+        }
+        @if (entry.step; as step) {
+          @if (sayEffect(step.result); as effect) {
+            <p>{{ effect }}</p>
+          }
+          <app-reading [text]="step.result" />
+        }
+      </div>
+    </li>
+  }
+</ol>

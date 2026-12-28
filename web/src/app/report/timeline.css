@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  position: relative;
+}
+svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+}
+.during {
+  stroke: var(--blue);
+}
+/* A mark is a line on the paper, and its words stand next to the upper end of it. */
+li {
+  position: absolute;
+  top: calc(var(--row) * 26px);
+  bottom: 0;
+  padding-left: 0.4em;
+  border-left: 1.5px solid var(--ink);
+  line-height: 22px;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+li span:first-child {
+  background: var(--paper);
+}
+li.before {
+  translate: -100%;
+  padding: 0 0.4em 0 0;
+  border-left: 0;
+  border-right: 1.5px solid var(--ink);
+}
+.broken {
+  border-color: var(--red);
+  color: var(--red);
+}
+.alarm {
+  border-color: var(--blue);
+  color: var(--blue);
+}

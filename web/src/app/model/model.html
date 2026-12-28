@@ -1,0 +1,34 @@
+@if (!isAlive()) {
+  <picture>
+    <source media="(max-width: 599px)" srcset="model-phone.webp" />
+    <img src="model.webp" alt="" (load)="bringToLife()" (error)="bringToLife()" />
+  </picture>
+}
+<canvas
+  #canvas
+  role="img"
+  aria-label="A model of the hospital in which small wooden people walk around"
+></canvas>
+@for (sign of signs(); track sign.place) {
+  @let waiting = troubles().get(sign.place);
+  @let isBreakable = breakable().has(sign.place);
+  <button
+    type="button"
+    class="sign"
+    [class.trouble]="waiting !== undefined"
+    [class.touched]="touched() === sign.place"
+    [style.--x.px]="sign.x"
+    [style.--y.px]="sign.y"
+    [style.--color]="sign.color"
+    [disabled]="!isBreakable"
+    [attr.aria-label]="isBreakable ? sign.name + ': show what can be broken here' : null"
+    (click)="placeChosen.emit(sign.place)"
+    (pointerenter)="touched.set(sign.place)"
+    (pointerleave)="touched.set(undefined)"
+  >
+    {{ sign.name }}
+    @if (waiting) {
+      <span class="waiting">{{ waiting }}<span> waiting</span></span>
+    }
+  </button>
+}

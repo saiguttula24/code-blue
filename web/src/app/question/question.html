@@ -1,0 +1,12 @@
+<h2 #heading id="question" tabindex="-1">{{ question().title }}</h2>
+<div id="question-more">
+  <p>{{ question().effect }} {{ question().undo }}</p>
+  <p>“{{ question().why }}”</p>
+</div>
+<p class="waiting" aria-live="off">
+  {{ people(waiting()) }} {{ waiting() === 1 ? 'waits' : 'wait' }} while you decide.
+</p>
+<div class="answers" [class.safe]="isSafe()">
+  <button type="button" class="yes" (click)="answer(true)">Yes, do it</button>
+  <button type="button" (click)="answer(false)">No</button>
+</div>

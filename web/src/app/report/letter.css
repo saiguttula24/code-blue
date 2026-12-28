@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  padding: calc(var(--sq) * 2) var(--edge) calc(var(--sq) * 2);
+}
+.causes {
+  display: grid;
+  gap: var(--sq);
+  margin-top: calc(var(--sq) * 1.6);
+}
+.causes h3 {
+  font-size: var(--m);
+}
+.causes p {
+  margin-top: 0.2em;
+  font-size: var(--l);
+  font-weight: 600;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.causes section:first-child {
+  color: var(--red);
+}
+.engineer {
+  color: var(--blue);
+}
+dl {
+  display: grid;
+  gap: calc(var(--sq) * 0.9);
+  margin-top: calc(var(--sq) * 1.8);
+}
+dt {
+  font-weight: 700;
+}
+.source {
+  margin-top: calc(var(--sq) * 1.4);
+}
+summary {
+  display: inline-block;
+  margin-top: calc(var(--sq) * 0.4);
+  min-height: var(--press);
+  align-content: center;
+  font-weight: 500;
+  text-decoration: underline 0.07em;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+app-steps {
+  --thread: 0px;
+  display: block;
+  max-width: 44rem;
+}
+@media (min-width: 720px) {
+  .causes {
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--sq) * 2);
+  }
+  dl {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sq) calc(var(--sq) * 2);
+  }
+}
+@media (min-width: 1200px) {
+  dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

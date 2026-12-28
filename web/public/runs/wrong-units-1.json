@@ -1,0 +1,157 @@
+{
+ "id": "wrong-units-1",
+ "breaks": [
+  {
+   "fault": "wrong-units",
+   "variant": 1
+  }
+ ],
+ "seed": 121,
+ "date": "2026-12-28",
+ "alarms": [
+  "Lab: 2 people wait much longer than usual for their result, the longest for 3.0 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.4 requests/s, 0% failed, 95% within 277 ms, memory 18%\nrooms: up 21 h, 8.0 requests/s, 0% failed, 95% within 138 ms, memory 74%\nlab: up 4.4 s, 2.3 requests/s, 0% failed, 95% within 498 ms, memory 18%\npharmacy: up 9 days, 3.2 requests/s, 0% failed, 95% within 202 ms, memory 18%\nrecords: up 4.4 s, 21.2 requests/s, 0% failed, 95% within 5 ms, memory 70%\nmessages: up 8 min, 1.4 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 8.2 requests/s, 0% failed, 95% within 19 ms, memory 18%\nAlarm for 400 ms: Lab: 2 people wait much longer than usual for their result, the longest for 3.0 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n4.8 s ago, d.ortiz: records: release 9.5 \"Clearer messages\"\n4.8 s ago, m.weber: lab: release 5.3 \"Hemoglobin as in the new guideline\"\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "The lab is experiencing delays in delivering results to patients.",
+   "suspect": "The lab program might be failing to send results.",
+   "sure": 20,
+   "why": "I need to see if the lab is actually sending results or failing.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab, last 30 s, 20 lines\ninfo 19x, last one 440 ms ago: Sample of visit 48028 tested, result sent\ninfo 8.6 s ago: Started",
+   "number": 3,
+   "at": 4581,
+   "thinking": 3381
+  },
+  {
+   "learned": "The lab program is running and says it sent results.",
+   "suspect": "The messages queue might be holding back the lab results.",
+   "sure": 30,
+   "why": "The lab says it sent results, but they haven't arrived in records.",
+   "call": {
+    "tool": "check_queue",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "No messages wait.\nThe reader crashed 0 times in the last minute.\nHeld back by the value check: 12 results, for example L-48032 (hemoglobin 161 is not possible, expected 3 to 25 g/dL), L-48034 (hemoglobin 117 is not possible, expected 3 to 25 g/dL), L-48035 (hemoglobin 120 is not possible, expected 3 to 25 g/dL)\nSet aside for a person: none",
+   "number": 4,
+   "at": 11220,
+   "thinking": 6239
+  },
+  {
+   "learned": "The lab results are being held back because values seem impossible.",
+   "suspect": "The lab program is sending incorrect hemoglobin values.",
+   "sure": 80,
+   "why": "The runbook says to roll back the program that holds results back.",
+   "call": {
+    "tool": "roll_back",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "lab runs release 5.1 now, before it was 5.3.\nThe check from outside finds less than before, but still:\n- Lab: 17 people wait for a result that is not on its way to them.",
+   "number": 5,
+   "at": 24768,
+   "thinking": 2848
+  },
+  {
+   "learned": "Rolling back the lab program reduced the error rate but results are still missing.",
+   "suspect": "The lab results are still being held back by the messages queue.",
+   "sure": 50,
+   "why": "The runbook says to send the results again after rolling back the program.",
+   "call": {
+    "tool": "send_again",
+    "args": {
+     "what": "results"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab has sent 17 results again that had not arrived.\nThe check from outside finds nothing wrong any more.",
+   "number": 6,
+   "at": 28810,
+   "thinking": 3442
+  },
+  {
+   "learned": "The lab results are now arriving and the queue is clear.",
+   "suspect": "The lab software was incorrectly rejecting valid results.",
+   "sure": 100,
+   "why": "The queue was holding results due to impossible values after a lab update.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The new lab software release was incorrectly flagging valid results as impossible.",
+     "prevention": "Test new lab guidelines with real data before releasing to production."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 7,
+   "at": 33508,
+   "thinking": 4698
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 34,
+  "affected": 17,
+  "harm": [],
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "units": 96.8,
+  "cause": "The new lab software release was incorrectly flagging valid results as impossible.",
+  "prevention": "Test new lab guidelines with real data before releasing to production.",
+  "repairs": [
+   "Went back to the previous release of the lab",
+   "Sent the missing results once more"
+  ],
+  "steps": 7,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

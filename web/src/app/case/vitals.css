@@ -1,0 +1,24 @@
+:host {
+  grid-area: model;
+  align-self: start;
+  justify-self: end;
+  padding: calc(var(--mm) * 2) var(--edge) 0 0;
+  color: var(--blue);
+  text-align: right;
+  pointer-events: none;
+}
+/* On a phone the plate in the model says how many people wait. */
+@media (max-width: 959px) {
+  :host {
+    display: none;
+  }
+}
+p {
+  line-height: 1.15;
+  font-weight: 500;
+}
+strong {
+  font-size: var(--l);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

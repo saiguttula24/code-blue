@@ -1,0 +1,121 @@
+{
+ "id": "missing-index-1",
+ "breaks": [
+  {
+   "fault": "missing-index",
+   "variant": 1
+  }
+ ],
+ "seed": 107,
+ "date": "2026-12-28",
+ "alarms": [
+  "Doctors: 2 people wait much longer than usual for their treatment, the longest for 8.3 s."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.3 requests/s, 0% failed, 95% within 292 ms, memory 18%\nrooms: up 21 h, 6.0 requests/s, 0% failed, 95% within 155 ms, memory 74%\nlab: up 5 h, 2.0 requests/s, 0% failed, 95% within 496 ms, memory 18%\npharmacy: up 9 days, 3.0 requests/s, 0% failed, 95% within 169 ms, memory 18%\nrecords: up 9 days, 19.6 requests/s, 0% failed, 95% within 16 ms, memory 70%\nmessages: up 5.9 s, 1.4 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 7.7 requests/s, 0% failed, 95% within 29 ms, memory 18%\nAlarm for 400 ms: Doctors: 2 people wait much longer than usual for their treatment, the longest for 8.3 s.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n6.3 s ago, t.okada: messages: release 1.8 \"Shorter names in the log\"\n6.3 s ago, night job: records: cleaned up, 1 object removed\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Doctors wait 8.3 seconds for treatment.",
+   "suspect": "Rooms: slow chart opening.",
+   "sure": 50,
+   "why": "Doctors wait for treatment, rooms opens charts.",
+   "call": {
+    "tool": "check_database",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Connections: 4 of 4 busy, 5 requests wait for one\nSlow search: 9x in 30 s by user rooms, up to 3.0 s: SELECT glucose, creatinine, hemoglobin FROM results WHERE patient = ? ORDER BY visit DESC LIMIT 5. Plan: SCAN results (24,012 rows)\nLong locks: none\nIndexes: patients_by_name on patients (name)\nDisk: 36.1 of 40 GB used: database 22.1, old-backups 9.2, audit-log 4.4, debug-logs 0.3, waiting-messages 0.1",
+   "number": 3,
+   "at": 3700,
+   "thinking": 2500
+  },
+  {
+   "learned": "Rooms scans 24k rows for each patient chart.",
+   "suspect": "Rooms: slow chart opening.",
+   "sure": 50,
+   "why": "The plan shows SCAN on results table, no index on patient column.",
+   "call": {
+    "tool": "create_index",
+    "args": {
+     "table": "results",
+     "column": "patient"
+    }
+   },
+   "gate": "approved",
+   "ok": true,
+   "result": "The index results_by_patient on results (patient) is ready.\nThe check from outside finds nothing wrong any more.",
+   "number": 4,
+   "at": 14905,
+   "thinking": 2555
+  },
+  {
+   "learned": "The index on results.patient fixed the slow scans by rooms.",
+   "suspect": "Rooms: slow chart opening due to full table scan.",
+   "sure": 80,
+   "why": "The index results_by_patient on results(patient) was created and now rooms opens charts quickly.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "Rooms opened patient charts slowly because it scanned the whole results table instead of using an index on patient.",
+     "prevention": "Create an index on the patient column of the results table to speed up WHERE patient = ? queries."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 19173,
+   "thinking": 4268
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 19,
+  "affected": 11,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 33.4,
+  "cause": "Rooms opened patient charts slowly because it scanned the whole results table instead of using an index on patient.",
+  "prevention": "Create an index on the patient column of the results table to speed up WHERE patient = ? queries.",
+  "repairs": [
+   "Created an index on patient in the table results"
+  ],
+  "steps": 5,
+  "approved": 1,
+  "declined": 0,
+  "refused": 0
+ }
+}

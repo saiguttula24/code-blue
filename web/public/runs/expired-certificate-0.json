@@ -1,0 +1,122 @@
+{
+ "id": "expired-certificate-0",
+ "breaks": [
+  {
+   "fault": "expired-certificate",
+   "variant": 0
+  }
+ ],
+ "seed": 118,
+ "date": "2026-12-28",
+ "alarms": [
+  "Lab: 2 of 8 people cannot give a sample."
+ ],
+ "steps": [
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "look_around",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "front-desk: up 26 h, 2.4 requests/s, 0% failed, 95% within 280 ms, memory 18%\nrooms: up 21 h, 6.6 requests/s, 0% failed, 95% within 155 ms, memory 74%\nlab: up 5 h, 1.7 requests/s, 12% failed, 95% within 485 ms, memory 18%\npharmacy: up 9 days, 3.0 requests/s, 0% failed, 95% within 224 ms, memory 18%\nrecords: up 9 days, 19.2 requests/s, 0% failed, 95% within 6 ms, memory 70%\nmessages: up 8 min, 1.1 requests/s, 0% failed, 95% within 4 ms, memory 18%\nbadges: up 9 days, 7.5 requests/s, 0% failed, 95% within 21 ms, memory 18%\nAlarm for 400 ms: Lab: 2 of 8 people cannot give a sample.",
+   "number": 1,
+   "at": 400,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "",
+   "suspect": "",
+   "sure": 0,
+   "why": "",
+   "call": {
+    "tool": "recent_changes",
+    "args": {}
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "Changes, the newest one first:\n3.3 s ago, c.mwangi: pharmacy: label-language from English to both\n8 min ago, s.haas: messages: restarted after an update of its machine\n2 h ago, night job: disk: backup finished and copied to the other building, 9.2 GB\n5 h ago, yearly rotation: lab: database-password from version 2 to version 3\n5 h ago, yearly rotation: records: new password for user lab, version 3\n21 h ago, m.weber: rooms: release 4.1 \"Earlier results as a curve\"\n26 h ago, d.ortiz: front-desk: release 2.3 \"Larger letters on wristbands\"",
+   "number": 2,
+   "at": 800,
+   "by": "routine",
+   "thinking": 0
+  },
+  {
+   "learned": "Lab is up but 12% of requests fail and 2 people cannot give samples.",
+   "suspect": "Lab requests are failing, possibly due to a recent setting change.",
+   "sure": 50,
+   "why": "Recent change to pharmacy label-language may have affected Lab.",
+   "call": {
+    "tool": "read_log",
+    "args": {
+     "service": "lab"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "lab, last 30 s, 22 lines\nerror 10x, last one 1.1 s ago: Sample of visit 48023 not tested: the certificate of the connection lab-analyzer was valid until 08:00:30\ninfo 12x, last one 11 s ago: Sample of visit 48017 tested, result sent",
+   "number": 3,
+   "at": 6815,
+   "thinking": 5615
+  },
+  {
+   "learned": "Lab logs show certificate expired at 08:00:30.",
+   "suspect": "Certificate of lab-analyzer expired.",
+   "sure": 90,
+   "why": "Runbook says renew_certificate for expired certificates.",
+   "call": {
+    "tool": "renew_certificate",
+    "args": {
+     "connection": "lab-analyzer"
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The certificate lab-analyzer is valid for 90 days now. The one before expired 12 s ago.\nThe check from outside finds nothing wrong any more.",
+   "number": 4,
+   "at": 13702,
+   "thinking": 1687
+  },
+  {
+   "learned": "The certificate of lab-analyzer expired, causing 2 samples to fail.",
+   "suspect": "Certificate of lab-analyzer expired.",
+   "sure": 90,
+   "why": "Renewing the certificate fixed the issue.",
+   "call": {
+    "tool": "finish",
+    "args": {
+     "cause": "The certificate of the connection lab-analyzer expired, so lab could not test samples.",
+     "prevention": "Renew the certificate before it expires to prevent lab failures."
+    }
+   },
+   "gate": "free",
+   "ok": true,
+   "result": "The check from outside finds nothing wrong any more.",
+   "number": 5,
+   "at": 18329,
+   "thinking": 4627
+  }
+ ],
+ "report": {
+  "outcome": "repaired",
+  "seconds": 18,
+  "affected": 7,
+  "harm": [],
+  "model": "@cf/zai-org/glm-4.7-flash",
+  "units": 44.1,
+  "cause": "The certificate of the connection lab-analyzer expired, so lab could not test samples.",
+  "prevention": "Renew the certificate before it expires to prevent lab failures.",
+  "repairs": [
+   "Got a new certificate for lab-analyzer"
+  ],
+  "steps": 5,
+  "approved": 0,
+  "declined": 0,
+  "refused": 0
+ }
+}

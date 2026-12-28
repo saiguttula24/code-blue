@@ -1,0 +1,18 @@
+<ol [style.height.px]="room() + height">
+  @for (mark of marks(); track $index) {
+    <li
+      [class]="mark.what"
+      [class.before]="mark.isBefore"
+      [style.left.px]="mark.at"
+      [style.--row]="mark.row"
+    >
+      <span>{{ mark.words }}</span>
+      <span class="spoken">after {{ mark.second }} seconds</span>
+    </li>
+  }
+</ol>
+<svg [attr.height]="height" aria-hidden="true">
+  <path [attr.d]="lines().before" />
+  <path class="during" [attr.d]="lines().during" />
+  <path [attr.d]="lines().after" />
+</svg>
