@@ -52,8 +52,8 @@ export function countUnits(model: string, inputTokens: number, outputTokens: num
   return (inputTokens * input + outputTokens * output) / 1e6;
 }
 
-/** Cloudflare has used both codes for it. The text also contains a random id, so only this field counts. */
-const USED_UP = /"code":\s*(?:3036|4006)\b/;
+/** 3036 and 4006: the account has no units left. 2045: the spend limit of the gateway is reached. The text also contains random ids, so only this field counts. */
+const USED_UP = /"code":\s*(?:2045|3036|4006)\b/;
 /** A decision has about 150. */
 const MAX_TOKENS = 400;
 const TIMEOUT = 25 * 1000;
@@ -133,13 +133,15 @@ async function askOne(model: string, messages: ChatMessage[], answerWith: Functi
     tools: [{ type: 'function', function: answerWith }], tool_choice: { type: 'function', function: { name: answerWith.name } }, ...OPTIONS[model],
   });
   const token = process.env.CLOUDFLARE_API_TOKEN;
+  // An AI Gateway can stop everything at a spend limit, for all projects of the account together.
+  const gateway = process.env.CLOUDFLARE_GATEWAY;
 
   for (let attempt = 1; ; attempt++) {
     let response: Response, text: string;
     try {
       response = await fetch(`${getApiUrl()}/chat/completions`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+        headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...(gateway && { 'cf-aig-gateway-id': gateway }) },
         body,
         signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
       });

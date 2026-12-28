@@ -23,16 +23,18 @@ const calling = (text: unknown) => completion({ content: null, tool_calls: [{ fu
 const answer: Handler = (_asked, send) => send(200, calling(written(ROLL_BACK)));
 
 const saved = { ...process.env };
-let close: () => Promise<void>, asked: Asked[], errors: ReturnType<typeof mock.method>;
+let close: () => Promise<void>, asked: Asked[], gateways: unknown[], errors: ReturnType<typeof mock.method>;
 
 /** Stands for Cloudflare. Every model has its own way to answer. */
 async function serve(handlers: Record<string, Handler>) {
   asked = [];
+  gateways = [];
   const server = createServer(async (request, response) => {
     let text = '';
     for await (const part of request) text += part;
     const body = JSON.parse(text) as Asked;
     asked.push(body);
+    gateways.push(request.headers['cf-aig-gateway-id']);
     await handlers[body.model]!(body, (status, answered) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(typeof answered === 'string' ? answered : JSON.stringify(answered)));
   });
   const { url, ...listening } = await listen(server);
@@ -113,6 +115,14 @@ describe('the AI', () => {
     assert.deepEqual(models, [GEMMA, GLM]);
   });
 
+  test('is asked through a gateway if one is set', async () => {
+    await serve({ [GLM]: answer });
+    await createModel()(messages, NEXT_STEP);
+    process.env.CLOUDFLARE_GATEWAY = 'my-gateway';
+    await createModel()(messages, NEXT_STEP);
+    assert.deepEqual(gateways, [undefined, 'my-gateway']);
+  });
+
   test('gets a second chance if it is busy', async () => {
     let count = 0;
     await serve({ [GLM]: (request, send) => (count++ === 0 ? send(503, {}) : answer(request, send)) });
@@ -125,7 +135,7 @@ describe('the AI', () => {
     assert.equal((await reply).model, GLM);
   });
 
-  for (const code of [3036, 4006]) {
+  for (const code of [2045, 3036, 4006]) {
     test(`says when the free amount is used up, and no other model is asked (code ${code})`, async () => {
       await serve({ [GLM]: (_, send) => send(429, { errors: [{ code, message: 'You have used up your daily free allocation' }] }), [GEMMA]: answer });
       await assert.rejects(createModel()(messages, NEXT_STEP), FreeUsageUsedUp);
