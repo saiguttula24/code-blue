@@ -23,7 +23,7 @@ const calling = (text: unknown) => completion({ content: null, tool_calls: [{ fu
 const answer: Handler = (_asked, send) => send(200, calling(written(ROLL_BACK)));
 
 const saved = { ...process.env };
-let close: () => Promise<void>, asked: Asked[], gateways: unknown[], errors: ReturnType<typeof mock.method>;
+let close: () => Promise<void>, asked: Asked[], gateways: unknown[][], errors: ReturnType<typeof mock.method>;
 
 /** Stands for Cloudflare. Every model has its own way to answer. */
 async function serve(handlers: Record<string, Handler>) {
@@ -34,7 +34,7 @@ async function serve(handlers: Record<string, Handler>) {
     for await (const part of request) text += part;
     const body = JSON.parse(text) as Asked;
     asked.push(body);
-    gateways.push(request.headers['cf-aig-gateway-id']);
+    gateways.push([request.headers['cf-aig-gateway-id'], request.headers['cf-aig-custom-cost']]);
     await handlers[body.model]!(body, (status, answered) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(typeof answered === 'string' ? answered : JSON.stringify(answered)));
   });
   const { url, ...listening } = await listen(server);
@@ -115,12 +115,15 @@ describe('the AI', () => {
     assert.deepEqual(models, [GEMMA, GLM]);
   });
 
-  test('is asked through a gateway if one is set', async () => {
+  test('is asked through a gateway if one is set, which also hears the price', async () => {
     await serve({ [GLM]: answer });
     await createModel()(messages, NEXT_STEP);
     process.env.CLOUDFLARE_GATEWAY = 'my-gateway';
     await createModel()(messages, NEXT_STEP);
-    assert.deepEqual(gateways, [undefined, 'my-gateway']);
+    assert.deepEqual(gateways[0], [undefined, undefined]);
+    assert.equal(gateways[1]?.[0], 'my-gateway');
+    const price = JSON.parse(String(gateways[1]?.[1])) as Record<string, number>;
+    assert.deepEqual([price.per_token_in, price.per_token_out].map((dollars) => (dollars! * 1e6).toFixed(4)), ['0.0605', '0.4004']);
   });
 
   test('gets a second chance if it is busy', async () => {
