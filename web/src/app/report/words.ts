@@ -87,7 +87,7 @@ export function sayDecisions(entries: Entry[]): string {
 
 export const sayRefused = ({ refused }: Report): string =>
   refused > 0
-    ? `The code stopped it ${times(refused)}, because it tried something that is forbidden.`
+    ? `The code stopped it ${times(refused)}, because it tried something that is not allowed.`
     : '';
 
 export const sayWaiting = ({ affected }: Report): string =>

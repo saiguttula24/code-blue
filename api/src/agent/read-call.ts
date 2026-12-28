@@ -37,6 +37,12 @@ function readArgument(key: string, written: unknown): Read<string> {
   return { value: program ?? text };
 }
 
+/** A small model sometimes writes where the version of a password stands, and not the version. No person should have to say yes to that. */
+function findWrongVersion({ service, setting, value = '' }: ToolCall['args']): string | undefined {
+  if (setting !== 'database-password' || /^version \d+$/.test(value)) return undefined;
+  return `"${value}" is not a version. The number stands in recent_changes, behind "new password for user ${service}".`;
+}
+
 export function readCall(tool: unknown, written: unknown): Read<ToolCall> {
   const name = toLine(tool).toLowerCase().replace(/[\s-]+/g, '_');
   if (!isTool(name)) return { problem: `There is no tool called "${name.slice(0, LONGEST_NAME)}". Choose one from the list.` };
@@ -47,5 +53,6 @@ export function readCall(tool: unknown, written: unknown): Read<ToolCall> {
     if (!argument.value) return { problem: `${name} needs ${needed.join(', ')}. You gave no ${key}.` };
     args[key] = argument.value;
   }
-  return { value: { tool: name, args } };
+  const problem = findWrongVersion(args);
+  return problem ? { problem } : { value: { tool: name, args } };
 }

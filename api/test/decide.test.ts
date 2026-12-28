@@ -85,6 +85,7 @@ describe('an answer that cannot be carried out', () => {
     ['an unknown program', written(call('restart', { service: 'kitchen' })), /no program called "kitchen"\. There is front-desk, rooms/],
     ['an argument that can be two things', written(call('set_message_aside'), { args: { first: 'D-19988', second: 'L-47913' } }), /You gave no message/],
     ['a value without a setting', written(call('change_setting'), { args: { service: 'badges', version: '8' } }), /You gave no setting/],
+    ['a password without its version', written(call('change_setting', { service: 'messages', setting: 'database-password', value: 'the version in recent_changes' })), /"the version in recent_changes" is not a version\. The number stands in recent_changes, behind "new password for user messages"\./],
     ['a whole letter as an argument', written(call('block_sender', { sender: 'a'.repeat(200) })), /sender is too long/],
     ['no reason', written(ROLL_BACK, { why: '' }), /Fill in suspect, why, and sure/],
     ['another language', written(ROLL_BACK, { why: '新版本有问题' }), /Write everything in English/],

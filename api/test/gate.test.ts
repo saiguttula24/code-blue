@@ -90,6 +90,14 @@ describe('whatever a person would say', () => {
     for (const setting of settings) for (const value of ['off', 'false', '0', 'on', '99999']) await refuses(call('change_setting', { service: 'lab', setting, value }));
   });
 
+  test('a password gets a version, and never words about where to find one', async () => {
+    const setPassword = (value: string) => call('change_setting', { service: 'messages', setting: 'database-password', value });
+    for (const value of ['the version in recent_changes', 'version N', 'version', 'the new one', 'version 5 to version 6']) await refuses(setPassword(value));
+    const { pass, questions } = openGate();
+    assert.equal((await pass(setPassword('version 6'))).gate, 'approved');
+    assert.deepEqual(questions.map(({ title }) => title), ['Set database-password of the message queue to "version 6"?']);
+  });
+
   test('a tool that nobody has thought about does not run', async () => {
     await refuses(call('drop_database' as ToolName));
   });
