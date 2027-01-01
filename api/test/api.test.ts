@@ -51,7 +51,7 @@ describe('a visitor', () => {
   });
 
   test('is charged what the answers have cost, also if the AI fails after the first one, and nothing for a failure', async () => {
-    const store = createMemoryStore(), answers = ['nonsense', undefined];
+    const store = createMemoryStore(() => TODAY), answers = ['nonsense', undefined];
     await start({ store, now: () => TODAY, askModel: async (...request) => {
       const text = answers.shift();
       if (text === undefined) throw new Error('The AI is gone');
@@ -81,7 +81,7 @@ describe('a visitor', () => {
   });
 
   test('who leaves has used the run, and the answer that is on its way is counted', async () => {
-    const store = createMemoryStore(), leave = new AbortController();
+    const store = createMemoryStore(() => TODAY), leave = new AbortController();
     await start({ store, now: () => TODAY, askModel: (...request) => new Promise((resolve, reject) => {
       const [, , signal] = request;
       leave.abort();
@@ -152,7 +152,7 @@ describe('an attacker', () => {
   });
 
   test('cannot use up the day of everybody else, whatever the answers cost', async () => {
-    const store = createMemoryStore();
+    const store = createMemoryStore(() => TODAY);
     await start({ store, now: () => TODAY, askModel: async (...request) => ({ ...(await good(...request)), units: 50 }) });
     for (let run = 0; run < 2; run++) {
       const { pass } = await startRun(), send = () => post('/api/steps', { pass, file });
@@ -170,7 +170,8 @@ describe('an attacker', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
       return { ...(await good(...request)), units: 50 };
     } });
-    const passes = await Promise.all(Array.from({ length: 60 }, async (_, index) => (await startRun(`192.0.2.${index}`)).pass));
+    // 120 requests at once. macOS lets 128 connections wait and refuses the rest.
+    const passes = await Promise.all(Array.from({ length: 30 }, async (_, index) => (await startRun(`192.0.2.${index}`)).pass));
     const all = await Promise.all(passes.flatMap((pass) => Array.from({ length: 4 }, () => post('/api/steps', { pass, file }))));
     assert.ok(all.some(({ status }) => status === 200));
     assert.ok(units <= 2200, `${units} units`);
