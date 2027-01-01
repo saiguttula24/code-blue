@@ -82,7 +82,7 @@ To try everything without any AI, `npx tsx scripts/stand-in.ts` in `api/` starts
 
 ## Put it online
 
-On Vercel, `vercel.json` runs both parts as one project: `/api` goes to the API, everything else to the website. It needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `MONGODB_URI`. Without the database every server would count the daily limits for itself.
+On Vercel, `vercel.json` runs both parts as one project: `/api` goes to the API, everything else to the website. It also sends the security headers. If the page has to reach a new address, add it to the `Content-Security-Policy` there, and try the feature itself: what a worker is not allowed to load fails without a message on the page. It needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `MONGODB_URI`. Without the database every server would count the daily limits for itself.
 
 Each visitor gets two live runs a day, and all visitors together 2,000 of the 10,000 free units (`AI_UNITS_PER_DAY`). After that, the page plays saved runs.
 
